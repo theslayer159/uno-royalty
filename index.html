@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0b">
+<title>Uno Royalty</title>
+<meta name="claude:search" content="A family Uno scoreboard, in English or French, that records who won each game and which Uno version was played. It shows a leaderboard with a crown for the current leader, win stats, streaks, head-to-head records and charts. Bold red, yellow, green and blue card colours on a dark background. Also known as a game score tracker or card game leaderboard.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --red:#e53935; --yellow:#fbc02d; --green:#43a047; --blue:#1e88e5;
+    --bg:#0b0b0b; --card:#191919; --card2:#222; --ink:#efefef; --ink2:#9c9c9c;
+    --line:#303030; --gold:#ffd54f;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{padding-bottom:84px;min-height:100vh;
+    background:
+      radial-gradient(circle at 10% 0%, rgba(229,57,53,.18), transparent 40%),
+      radial-gradient(circle at 100% 30%, rgba(30,136,229,.15), transparent 40%),
+      radial-gradient(circle at 0% 100%, rgba(67,160,71,.15), transparent 40%),
+      var(--bg);}
+  .wrap{max-width:720px;margin:0 auto;padding:16px}
+  /* Header / throne */
+  header{text-align:center;padding:8px 0 4px;position:relative}
+  #langBtn{position:absolute;right:0;top:4px;background:var(--card2);color:var(--ink);border:2px solid #333;border-radius:999px;padding:6px 12px;font-weight:800;cursor:pointer}
+  .title{font-weight:900;font-style:italic;font-size:34px;letter-spacing:-1px;margin:0;line-height:1}
+  .title span{display:inline-block;padding:0 2px}
+  .title .c1{color:var(--red)} .title .c2{color:var(--yellow)} .title .c3{color:var(--green)} .title .c4{color:var(--blue)}
+  .sub{color:var(--ink2);font-size:13px;margin-top:4px}
+  .throne{margin:14px 0 6px;border-radius:22px;padding:18px 16px;text-align:center;position:relative;overflow:hidden;
+    background:linear-gradient(135deg,#2a1d00,#191919 60%);border:2px solid var(--gold);box-shadow:0 0 24px rgba(255,213,79,.25)}
+  .throne .crown{font-size:46px;display:block;animation:bob 2.4s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-6px) rotate(6deg)}}
+  .throne .who{font-size:28px;font-weight:900;font-style:italic;margin-top:4px}
+  .throne .label{color:var(--gold);font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:12px}
+  .throne .detail{color:var(--ink2);font-size:13px;margin-top:4px}
+  /* Cards */
+  .card{background:var(--card);border-radius:18px;padding:16px;margin:12px 0;border:1px solid rgba(255,255,255,.08)}
+  h2{font-size:18px;margin:0 0 12px;font-weight:800;font-style:italic}
+  h3{font-size:14px;margin:16px 0 8px;color:var(--ink2);font-weight:700;text-transform:uppercase;letter-spacing:1px}
+  /* chips */
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:2px solid transparent;background:var(--card2);color:var(--ink);padding:10px 14px;border-radius:999px;font-weight:700;font-size:14px;cursor:pointer}
+  .chip.on{border-color:#fff;background:var(--chipc,#444);color:#fff}
+  .chip.on.dark{color:#111}
+  /* winner cards */
+  .winners{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+  .ucard{aspect-ratio:2/3;border-radius:14px;border:4px solid #fff;display:flex;align-items:center;justify-content:center;flex-direction:column;
+    cursor:pointer;position:relative;color:#fff;font-weight:900;font-style:italic;font-size:18px;text-align:center;padding:6px;
+    box-shadow:0 4px 10px rgba(0,0,0,.5);transition:transform .15s}
+  .ucard::before{content:"";position:absolute;inset:14% 8%;background:rgba(255,255,255,.95);border-radius:50%;transform:rotate(-30deg)}
+  .ucard span{position:relative;color:#111;word-break:break-word}
+  .ucard.sel{transform:translateY(-8px) scale(1.04);box-shadow:0 0 0 4px var(--gold),0 10px 20px rgba(0,0,0,.6)}
+  .ucard.sel::after{content:"👑";position:absolute;top:-22px;font-size:28px}
+  .ucard.off{opacity:.25;pointer-events:none}
+  .bg-red{background:var(--red)} .bg-yellow{background:var(--yellow)} .bg-green{background:var(--green)} .bg-blue{background:var(--blue)}
+  /* buttons */
+  .btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:900;font-style:italic;cursor:pointer;color:#fff;background:var(--red);margin-top:16px}
+  .btn:disabled{opacity:.35}
+  .btn.ghost{background:var(--card2);font-style:normal;font-weight:700;font-size:15px;padding:12px}
+  .btn.danger{background:#5a1414}
+  .row{display:flex;gap:8px;align-items:center}
+  .row > *{flex:1}
+  input[type=text]{width:100%;background:var(--card2);border:2px solid #333;color:var(--ink);border-radius:12px;padding:12px;font-size:16px}
+  /* leaderboard */
+  .lb{display:flex;flex-direction:column;gap:8px}
+  .lbrow{display:flex;align-items:center;gap:12px;background:var(--card2);border-radius:14px;padding:12px}
+  .rank{font-weight:900;font-style:italic;font-size:22px;width:30px;text-align:center}
+  .dot{width:14px;height:14px;border-radius:50%;flex:none}
+  .lbname{flex:1;font-weight:800;font-size:17px}
+  .lbwins{font-weight:900;font-size:24px}
+  .lbsmall{color:var(--ink2);font-size:12px;text-align:right}
+  /* stats */
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+  .tile{background:var(--card2);border-radius:14px;padding:12px}
+  .tile .v{font-size:26px;font-weight:900}
+  .tile .k{font-size:12px;color:var(--ink2)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line)}
+  th{color:var(--ink2);font-weight:600;font-size:12px}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .scroll{overflow-x:auto}
+  .chartbox{position:relative;height:260px}
+  /* history */
+  .hist{display:flex;flex-direction:column;gap:8px}
+  .hrow{display:flex;align-items:center;gap:10px;background:var(--card2);border-radius:12px;padding:10px 12px}
+  .hrow .vtag{font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;color:#fff;white-space:nowrap}
+  .hrow .info{flex:1;font-size:14px}
+  .hrow .info small{color:var(--ink2);display:block}
+  .x{background:none;border:0;color:var(--ink2);font-size:20px;cursor:pointer;padding:4px 8px}
+  .muted{color:var(--ink2);font-size:14px}
+  /* nav */
+  nav{position:fixed;bottom:0;left:0;right:0;background:rgba(15,15,15,.96);border-top:1px solid #2a2a2a;display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5;backdrop-filter:blur(8px)}
+  nav .in{display:flex;max-width:720px;width:100%}
+  nav button{flex:1;background:none;border:0;color:var(--ink2);padding:10px 2px 12px;font-size:11px;font-weight:700;cursor:pointer}
+  nav button b{display:block;font-size:22px;margin-bottom:2px}
+  nav button.on{color:#fff}
+  nav button.on b{transform:scale(1.15)}
+  .page{display:none} .page.on{display:block}
+  /* toast + confetti */
+  .toast{position:fixed;left:50%;top:20px;transform:translateX(-50%) translateY(-120px);background:var(--gold);color:#111;font-weight:900;font-style:italic;
+    padding:14px 22px;border-radius:999px;transition:transform .35s;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.5);font-size:17px;text-align:center}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .conf{position:fixed;top:-20px;width:10px;height:16px;z-index:19;pointer-events:none;border-radius:2px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:30;padding:20px}
+  .modal.on{display:flex}
+  .mbox{background:var(--card);border:2px solid #333;border-radius:20px;padding:20px;width:100%;max-width:420px}
+  .mbox h2{margin-bottom:8px} .mbox p{color:var(--ink2);margin:0 0 12px;font-size:15px}
+  textarea{width:100%;height:120px;background:var(--card2);border:2px solid #333;color:var(--ink);border-radius:12px;padding:10px;font-size:13px}
+  .btn:focus-visible,.chip:focus-visible,.ucard:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--ink2);margin-bottom:8px}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <button id="langBtn" aria-label="Changer de langue / Change language">FR</button>
+    <h1 class="title"><span class="c1">U</span><span class="c2">N</span><span class="c3">O</span> <span class="c4">Royalty</span></h1>
+    <div class="sub" data-i="sub">Family Uno scoreboard</div>
+  </header>
+
+  <div class="throne" id="throne"></div>
+
+  <!-- PLAY -->
+  <section class="page on" id="p-play">
+    <div class="card">
+      <h2 data-i="q1">1. Which Uno?</h2>
+      <div class="chips" id="versionChips"></div>
+    </div>
+    <div class="card">
+      <h2 data-i="q2">2. Who played?</h2>
+      <div class="chips" id="playerChips"></div>
+    </div>
+    <div class="card">
+      <h2 data-i="q3">3. Who won? 👑</h2>
+      <div class="winners" id="winnerCards"></div>
+      <button class="btn" id="saveBtn" disabled>Save this win!</button>
+    </div>
+  </section>
+
+  <!-- SCORES -->
+  <section class="page" id="p-scores">
+    <div class="card">
+      <h2 data-i="lb">Leaderboard</h2>
+      <div class="lb" id="leaderboard"></div>
+    </div>
+    <div class="card">
+      <h2 data-i="wot">Wins over time</h2>
+      <div class="legend" id="lineLegend"></div>
+      <div class="chartbox"><canvas id="lineChart" aria-label="Running total of wins per player, game by game"></canvas></div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="page" id="p-stats">
+    <div class="card">
+      <h2 data-i="big">The big numbers</h2>
+      <div class="tiles" id="bigTiles"></div>
+    </div>
+    <div class="card">
+      <h2 data-i="pstats">Player stats</h2>
+      <div class="scroll"><table id="playerTable"></table></div>
+    </div>
+    <div class="card">
+      <h2 data-i="wbv">Wins by Uno version</h2>
+      <div class="legend" id="barLegend"></div>
+      <div class="chartbox"><canvas id="barChart" aria-label="Wins per player for each Uno version"></canvas></div>
+      <h3 data-i="gpv">Games played per version</h3>
+      <div class="scroll"><table id="versionTable"></table></div>
+    </div>
+    <div class="card">
+      <h2 data-i="h2h">Head to head</h2>
+      <p class="muted" style="margin-top:-6px" data-i="h2hnote">Counts only games where both people played.</p>
+      <div class="scroll"><table id="h2hTable"></table></div>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="page" id="p-history">
+    <div class="card">
+      <h2 data-i="ghist">Game history</h2>
+      <div class="hist" id="history"></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="page" id="p-settings">
+    <div class="card">
+      <h2>Language / Langue</h2>
+      <div class="chips" id="langChips"><button class="chip" data-lang="en" style="--chipc:#1e88e5">English</button><button class="chip" data-lang="fr" style="--chipc:#1e88e5">Français</button></div>
+    </div>
+    <div class="card">
+      <h2 data-i="players">Players</h2>
+      <div id="playerList" class="hist"></div>
+      <h3 data-i="addp">Add a player</h3>
+      <div class="row"><input type="text" id="newName" placeholder="Name" data-ph="name" maxlength="20"><button class="btn" style="margin:0;flex:0 0 90px" id="addBtn" data-i="add">Add</button></div>
+    </div>
+    <div class="card">
+      <h2 data-i="backup">Backup</h2>
+      <p class="muted" style="margin-top:-6px" data-i="backupnote">Scores are saved on this phone automatically. Make a backup now and then, just in case.</p>
+      <button class="btn ghost" id="exportBtn" data-i="copyb">📋 Copy backup</button>
+      <button class="btn ghost" id="importBtn" data-i="restb">📥 Restore a backup</button>
+      <button class="btn danger" id="resetBtn" data-i="erase">Erase everything</button>
+    </div>
+  </section>
+</div>
+
+<nav><div class="in">
+  <button data-p="play" class="on"><b>🃏</b><span data-i="nplay">Play</span></button>
+  <button data-p="scores"><b>🏆</b><span data-i="nscores">Scores</span></button>
+  <button data-p="stats"><b>📊</b><span data-i="nstats">Stats</span></button>
+  <button data-p="history"><b>📜</b><span data-i="nhist">History</span></button>
+  <button data-p="settings"><b>⚙️</b><span data-i="nset">Settings</span></button>
+</div></nav>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="mbox">
+  <h2 id="mTitle"></h2><p id="mText"></p>
+  <div id="mField"></div>
+  <div class="row"><button class="btn ghost" id="mCancel" data-i="cancel">Cancel</button><button class="btn" id="mOk">OK</button></div>
+</div></div>
+
+<script>
+const KEY = 'unoRoyalty.v1', LKEY = 'unoRoyalty.lang';
+const VERSIONS = [
+  {id:'original', name:'Uno Original', c:'#e53935'},
+  {id:'nomercy',  name:'Uno No Mercy', c:'#212121'},
+  {id:'teams',    name:'Uno Teams',    c:'#1e88e5'},
+  {id:'spin',     name:'Uno Spin',     c:'#43a047'},
+  {id:'allwild',  name:'Uno All Wild', c:'#8e24aa'},
+  {id:'flipattack', name:'Uno Flip Attack', c:'#fb8c00'},
+  {id:'flip',     name:'Uno Flip',     c:'#00897b'}
+];
+const SERIES = ['--s1','--s2','--s3','--s4','--s5','--s6','--s7','--s8'].map(v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim());
+const CARD_BG = ['bg-red','bg-blue','bg-green','bg-yellow'];
+
+/* ---------- TRANSLATIONS ---------- */
+const TX = {
+ en:{
+  sub:'Family Uno scoreboard', q1:'1. Which Uno?', q2:'2. Who played?', q3:'3. Who won? 👑',
+  lb:'Leaderboard', wot:'Wins over time', big:'The big numbers', pstats:'Player stats', wbv:'Wins by Uno version',
+  gpv:'Games played per version', h2h:'Head to head', h2hnote:'Counts only games where both people played.',
+  ghist:'Game history', players:'Players', addp:'Add a player', name:'Name', add:'Add', backup:'Backup',
+  backupnote:'Scores are saved on this phone automatically. Make a backup now and then, just in case.',
+  copyb:'📋 Copy backup', restb:'📥 Restore a backup', erase:'Erase everything',
+  nplay:'Play', nscores:'Scores', nstats:'Stats', nhist:'History', nset:'Settings', cancel:'Cancel', ok:'OK',
+  royalty:'Uno Royalty', coroyalty:'Co-Royalty', empty:'The throne is empty', emptyD:'Win the first game to claim the crown',
+  share:n=>`Sharing the crown with ${n} wins each. Next win takes it!`,
+  lead:(n,l)=>`${n} win${n>1?'s':''} · leading by ${l}`,
+  pickV:'Pick a version', need2:'Need at least 2 players', pickW:'Pick the winner', saveFor:n=>`Save win for ${n}!`,
+  wins:n=>`${n} wins! 🎉`, crown:n=>`👑 ${n} takes the crown!`, streak:(n,k)=>`🔥 ${n} is on a ${k}-game streak!`,
+  saveFail:'⚠️ Could not save on this phone',
+  played:(p,pc)=>`${p} played · ${pc}%`, noPlayers:'No players yet.', start:'Start', game:'Game',
+  tipGame:(i,v,w)=>`Game ${i} · ${v} · won by ${w}`,
+  tGames:'Games played', tFav:'Most played version', tStreak:'Longest streak', tTop:m=>`Top in ${m}`, winsN:n=>`${n} wins`,
+  hPlayer:'Player', hWins:'Wins', hPlayed:'Played', hPct:'Win %', hCur:'Streak now', hBest:'Best streak', hMonth:m=>`Wins in ${m}`, hBestV:'Best version',
+  hVersion:'Version', hGames:'Games', hPWins:n=>`${n} wins`, hMatch:'Matchup', hTogether:'Games together', hResult:'Result',
+  tied:(a,b)=>`Tied <span style="white-space:nowrap">${a}–${b}</span>`, leads:(n,a,b)=>`${n} leads <span style="white-space:nowrap">${a}–${b}</span>`, playFirst:'Play some games first!',
+  noGames:'No games yet. Go play! 🃏', won:'won', vs:'vs',
+  delT:'Delete this game?', delX:'The scores will be updated without it.', del:'Delete', deleted:'Game deleted',
+  playing:'Playing', sitting:'Sitting out (hidden from the Play page)', rename:'Rename', hide:'Hide', back:'Bring back',
+  renameT:n=>`Rename ${n}`, save:'Save', keep2:'Keep at least 2 players', taken:'That name is already taken', joined:n=>`${n} joined the game!`,
+  copied:'Backup copied 📋 Paste it in a note or email to yourself', yourB:'Your backup',
+  yourBX:'Copy all of this text and keep it somewhere safe, like a note or an email to yourself.', done:'Done',
+  restT:'Restore a backup', restX:'Paste your backup text below. It replaces what is on this phone now.', restore:'Restore',
+  restored:n=>`Backup restored: ${n} games`, notB:'That text is not an Uno Royalty backup',
+  eraseT:'Erase everything?', eraseX:'All games and players will be deleted. This cannot be undone. Copy a backup first if you might want them back.',
+  eraseB:'Erase all', fresh:'Fresh start!'
+ },
+ fr:{
+  sub:'Tableau des scores Uno en famille', q1:'1. Quel Uno ?', q2:'2. Qui a joué ?', q3:'3. Qui a gagné ? 👑',
+  lb:'Classement', wot:'Victoires au fil du temps', big:'Les grands chiffres', pstats:'Stats des joueurs', wbv:'Victoires par version de Uno',
+  gpv:'Parties jouées par version', h2h:'Face à face', h2hnote:'Compte seulement les parties où les deux ont joué.',
+  ghist:'Historique des parties', players:'Joueurs', addp:'Ajouter un joueur', name:'Nom', add:'Ajouter', backup:'Sauvegarde',
+  backupnote:'Les scores sont enregistrés automatiquement sur ce téléphone. Fais une sauvegarde de temps en temps, au cas où.',
+  copyb:'📋 Copier la sauvegarde', restb:'📥 Restaurer une sauvegarde', erase:'Tout effacer',
+  nplay:'Jouer', nscores:'Scores', nstats:'Stats', nhist:'Historique', nset:'Réglages', cancel:'Annuler', ok:'OK',
+  royalty:'Royauté Uno', coroyalty:'Co-Royauté', empty:'Le trône est vide', emptyD:'Gagne la première partie pour prendre la couronne',
+  share:n=>`Couronne partagée avec ${n} victoires chacun. La prochaine victoire la remporte !`,
+  lead:(n,l)=>`${n} victoire${n>1?'s':''} · ${l} d'avance`,
+  pickV:'Choisis une version', need2:'Il faut au moins 2 joueurs', pickW:'Choisis le gagnant', saveFor:n=>`Victoire pour ${n} !`,
+  wins:n=>`${n} gagne ! 🎉`, crown:n=>`👑 ${n} prend la couronne !`, streak:(n,k)=>`🔥 ${n} a gagné ${k} parties de suite !`,
+  saveFail:'⚠️ Impossible d\'enregistrer sur ce téléphone',
+  played:(p,pc)=>`${p} jouées · ${pc} %`, noPlayers:'Aucun joueur pour l\'instant.', start:'Début', game:'Partie',
+  tipGame:(i,v,w)=>`Partie ${i} · ${v} · gagnée par ${w}`,
+  tGames:'Parties jouées', tFav:'Version la plus jouée', tStreak:'Plus longue série', tTop:m=>`Meilleur en ${m}`, winsN:n=>`${n} victoires`,
+  hPlayer:'Joueur', hWins:'Victoires', hPlayed:'Jouées', hPct:'% victoires', hCur:'Série actuelle', hBest:'Meilleure série', hMonth:m=>`Victoires en ${m}`, hBestV:'Meilleure version',
+  hVersion:'Version', hGames:'Parties', hPWins:n=>`Victoires ${n}`, hMatch:'Duel', hTogether:'Parties ensemble', hResult:'Résultat',
+  tied:(a,b)=>`Égalité <span style="white-space:nowrap">${a}–${b}</span>`, leads:(n,a,b)=>`${n} mène <span style="white-space:nowrap">${a}–${b}</span>`, playFirst:'Jouez quelques parties d\'abord !',
+  noGames:'Aucune partie encore. À vous de jouer ! 🃏', won:'a gagné', vs:'contre',
+  delT:'Supprimer cette partie ?', delX:'Les scores seront recalculés sans elle.', del:'Supprimer', deleted:'Partie supprimée',
+  playing:'Joue', sitting:'En pause (caché de la page Jouer)', rename:'Renommer', hide:'Cacher', back:'Ramener',
+  renameT:n=>`Renommer ${n}`, save:'Enregistrer', keep2:'Garde au moins 2 joueurs', taken:'Ce nom est déjà pris', joined:n=>`${n} se joint à la partie !`,
+  copied:'Sauvegarde copiée 📋 Colle-la dans une note ou un courriel à toi-même', yourB:'Ta sauvegarde',
+  yourBX:'Copie tout ce texte et garde-le en lieu sûr, comme dans une note ou un courriel à toi-même.', done:'Terminé',
+  restT:'Restaurer une sauvegarde', restX:'Colle le texte de ta sauvegarde ci-dessous. Il remplace ce qui est sur ce téléphone.', restore:'Restaurer',
+  restored:n=>`Sauvegarde restaurée : ${n} parties`, notB:'Ce texte n\'est pas une sauvegarde Uno Royalty',
+  eraseT:'Tout effacer ?', eraseX:'Toutes les parties et tous les joueurs seront supprimés. C\'est définitif. Copie une sauvegarde avant, au cas où.',
+  eraseB:'Tout effacer', fresh:'Nouveau départ !'
+ }
+};
+let lang;
+try{ lang = localStorage.getItem(LKEY); }catch(e){}
+if(lang!=='en' && lang!=='fr') lang = (navigator.language||'en').toLowerCase().startsWith('fr') ? 'fr' : 'en';
+const T = () => TX[lang];
+const loc = () => lang==='fr' ? 'fr-CA' : 'en-CA';
+const monthName = () => new Date().toLocaleString(loc(),{month:'long'});
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i]').forEach(el=>{ const v=T()[el.dataset.i]; if(typeof v==='string') el.textContent=v; });
+  document.querySelectorAll('[data-ph]').forEach(el=>el.placeholder=T()[el.dataset.ph]);
+  document.getElementById('langBtn').textContent = lang==='fr' ? 'EN' : 'FR';
+  document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on', b.dataset.lang===lang));
+}
+function setLang(l){ lang=l; try{localStorage.setItem(LKEY,l)}catch(e){} applyLang(); renderAll(); }
+document.getElementById('langBtn').onclick = ()=>setLang(lang==='fr'?'en':'fr');
+document.getElementById('langChips').onclick = e=>{ const b=e.target.closest('[data-lang]'); if(b) setLang(b.dataset.lang); };
+
+function uid(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function defaultData(){
+  return {players:[
+    {id:'p1',name:'Eros',active:true,color:0},
+    {id:'p2',name:'Dudu',active:true,color:1},
+    {id:'p3',name:'Nena',active:true,color:2}
+  ], games:[]};
+}
+let data;
+function load(){
+  try{ const raw = localStorage.getItem(KEY); data = raw ? JSON.parse(raw) : defaultData(); }
+  catch(e){ data = defaultData(); }
+  if(!data.players || !data.games) data = defaultData();
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(data)); }
+  catch(e){ toast(T().saveFail); }
+}
+const P = id => data.players.find(p=>p.id===id);
+const V = id => VERSIONS.find(v=>v.id===id) || {name:id,c:'#555'};
+const pname = id => P(id) ? esc(P(id).name) : '?';
+const pcolor = p => SERIES[p.color % SERIES.length];
+
+/* ---------- STATS ---------- */
+function computeStats(){
+  const games = [...data.games].sort((a,b)=>a.t-b.t);
+  const now = new Date(); const ym = now.getFullYear()+'-'+now.getMonth();
+  const st = {};
+  data.players.forEach(p=>st[p.id]={wins:0,played:0,cur:0,best:0,month:0,byV:{},playedV:{}});
+  games.forEach(g=>{
+    const d = new Date(g.t); const gym = d.getFullYear()+'-'+d.getMonth();
+    g.players.forEach(pid=>{
+      const s = st[pid]; if(!s) return;
+      s.played++; s.playedV[g.v]=(s.playedV[g.v]||0)+1;
+      if(pid===g.w){ s.wins++; s.cur++; s.best=Math.max(s.best,s.cur); s.byV[g.v]=(s.byV[g.v]||0)+1; if(gym===ym) s.month++; }
+      else s.cur=0;
+    });
+  });
+  data.players.forEach(p=>{
+    const s=st[p.id];
+    s.pct = s.played ? Math.round(s.wins/s.played*100) : 0;
+    let bv=null,bw=0; for(const v in s.byV){ if(s.byV[v]>bw){bw=s.byV[v];bv=v} }
+    s.bestV = bv; s.bestVw = bw;
+  });
+  return {games, st};
+}
+function ranking(st){
+  return data.players.filter(p=>p.active || st[p.id].played>0)
+    .sort((a,b)=> st[b.id].wins-st[a.id].wins || st[b.id].pct-st[a.id].pct || a.name.localeCompare(b.name));
+}
+
+/* ---------- THRONE ---------- */
+function renderThrone(S){
+  const el = document.getElementById('throne'); const t=T();
+  const r = ranking(S.st);
+  if(!S.games.length || !r.length || S.st[r[0].id].wins===0){
+    el.innerHTML = `<span class="crown">👑</span><div class="label">${t.royalty}</div><div class="who">${t.empty}</div><div class="detail">${t.emptyD}</div>`;
+    return;
+  }
+  const top = S.st[r[0].id].wins;
+  const kings = r.filter(p=>S.st[p.id].wins===top);
+  const second = r.find(p=>S.st[p.id].wins<top);
+  const lead = second ? top - S.st[second.id].wins : top;
+  const names = kings.map(k=>esc(k.name)).join(' & ');
+  const detail = kings.length>1 ? t.share(top) : t.lead(top,lead);
+  el.innerHTML = `<span class="crown">👑</span><div class="label">${kings.length>1?t.coroyalty:t.royalty}</div><div class="who">${names}</div><div class="detail">${detail}</div>`;
+}
+
+/* ---------- PLAY ---------- */
+let sel = {v:null, players:null, w:null};
+function renderPlay(){
+  const t=T();
+  const active = data.players.filter(p=>p.active);
+  if(!sel.players) sel.players = new Set(active.map(p=>p.id));
+  [...sel.players].forEach(id=>{ if(!P(id)||!P(id).active) sel.players.delete(id) });
+  if(sel.w && !sel.players.has(sel.w)) sel.w=null;
+
+  document.getElementById('versionChips').innerHTML = VERSIONS.map(v=>
+    `<button class="chip ${sel.v===v.id?'on':''}" style="--chipc:${v.c}" data-v="${v.id}">${v.name}</button>`).join('');
+  document.getElementById('playerChips').innerHTML = active.map(p=>
+    `<button class="chip ${sel.players.has(p.id)?'on':''}" style="--chipc:${pcolor(p)}" data-pl="${p.id}">${esc(p.name)}</button>`).join('');
+  document.getElementById('winnerCards').innerHTML = active.map((p,i)=>
+    `<div class="ucard ${CARD_BG[i%4]} ${sel.w===p.id?'sel':''} ${sel.players.has(p.id)?'':'off'}" data-w="${p.id}"><span>${esc(p.name)}</span></div>`).join('');
+  const ok = sel.v && sel.w && sel.players.size>=2;
+  const btn = document.getElementById('saveBtn');
+  btn.disabled = !ok;
+  btn.textContent = !sel.v ? t.pickV : sel.players.size<2 ? t.need2 : !sel.w ? t.pickW : t.saveFor(P(sel.w).name);
+}
+document.getElementById('versionChips').onclick = e=>{ const b=e.target.closest('[data-v]'); if(!b)return; sel.v=b.dataset.v; renderPlay(); };
+document.getElementById('playerChips').onclick = e=>{ const b=e.target.closest('[data-pl]'); if(!b)return;
+  const id=b.dataset.pl; sel.players.has(id)?sel.players.delete(id):sel.players.add(id); renderPlay(); };
+document.getElementById('winnerCards').onclick = e=>{ const b=e.target.closest('[data-w]'); if(!b)return; sel.w=b.dataset.w; renderPlay(); };
+document.getElementById('saveBtn').onclick = ()=>{
+  const t=T();
+  const before = computeStats(); const r0 = ranking(before.st);
+  const oldTop = r0.length && before.st[r0[0].id].wins>0 ? r0.filter(p=>before.st[p.id].wins===before.st[r0[0].id].wins).map(p=>p.id) : [];
+  data.games.push({id:uid(), t:Date.now(), v:sel.v, players:[...sel.players], w:sel.w});
+  save();
+  const after = computeStats(); const r1 = ranking(after.st);
+  const newTop = r1.filter(p=>after.st[p.id].wins===after.st[r1[0].id].wins).map(p=>p.id);
+  const name = P(sel.w).name;
+  let msg = t.wins(name);
+  if(newTop.length===1 && newTop[0]===sel.w && !(oldTop.length===1 && oldTop[0]===sel.w)) msg = t.crown(name);
+  else if(after.st[sel.w].cur>=3) msg = t.streak(name, after.st[sel.w].cur);
+  toast(msg); confetti();
+  sel.w = null;
+  renderAll();
+};
+
+/* ---------- SCORES ---------- */
+let lineChart, barChart;
+function legendHTML(players){ return players.map(p=>`<span><i style="background:${pcolor(p)}"></i>${esc(p.name)}</span>`).join(''); }
+function renderScores(S){
+  const t=T();
+  const r = ranking(S.st);
+  const top = r.length ? S.st[r[0].id].wins : 0;
+  document.getElementById('leaderboard').innerHTML = r.length ? r.map((p,i)=>{
+    const s=S.st[p.id];
+    const medal = (s.wins===top && top>0) ? '👑' : (i+1);
+    return `<div class="lbrow"><div class="rank">${medal}</div><div class="dot" style="background:${pcolor(p)}"></div>
+      <div class="lbname">${esc(p.name)}</div><div><div class="lbwins">${s.wins}</div><div class="lbsmall">${t.played(s.played,s.pct)}</div></div></div>`;
+  }).join('') : `<p class="muted">${t.noPlayers}</p>`;
+
+  document.getElementById('lineLegend').innerHTML = legendHTML(r);
+  const labels = [t.start, ...S.games.map((g,i)=>t.game+' '+(i+1))];
+  const datasets = r.map(p=>{
+    let c=0; const arr=[0];
+    S.games.forEach(g=>{ if(g.w===p.id) c++; arr.push(c); });
+    return {label:p.name, data:arr, borderColor:pcolor(p), backgroundColor:pcolor(p), borderWidth:2, pointRadius:0, pointHoverRadius:5, tension:.15};
+  });
+  if(lineChart) lineChart.destroy();
+  if(window.Chart){
+    lineChart = new Chart(document.getElementById('lineChart'), {type:'line', data:{labels,datasets}, options:chartOpts(true, S)});
+  }
+}
+function chartOpts(isLine, S){
+  const t=T();
+  return {responsive:true, maintainAspectRatio:false, animation:{duration:400},
+    interaction:{mode:'index', intersect:false},
+    plugins:{legend:{display:false},
+      tooltip:{backgroundColor:'#2a2a2a', borderColor:'#444', borderWidth:1, titleColor:'#efefef', bodyColor:'#efefef', padding:10,
+        callbacks: isLine ? {title:(items)=>{const i=items[0].dataIndex; if(i===0) return t.start; const g=S.games[i-1];
+            return t.tipGame(i, V(g.v).name, P(g.w)?P(g.w).name:'?');}} : {}}},
+    scales:{
+      x:{grid:{display:false}, ticks:{color:'#9c9c9c', maxRotation:0, autoSkip:true, maxTicksLimit:isLine?6:8}, border:{color:'#474747'}},
+      y:{beginAtZero:true, grid:{color:'#303030'}, ticks:{color:'#9c9c9c', precision:0}, border:{display:false}}
+    }};
+}
+
+/* ---------- STATS ---------- */
+function renderStats(S){
+  const t=T(); const g = S.games; const mn = monthName();
+  const vCount = {}; g.forEach(x=>vCount[x.v]=(vCount[x.v]||0)+1);
+  let favV=null,fc=0; for(const v in vCount) if(vCount[v]>fc){fc=vCount[v];favV=v}
+  const r = ranking(S.st);
+  let streakP=null,streak=0; r.forEach(p=>{ if(S.st[p.id].best>streak){streak=S.st[p.id].best;streakP=p} });
+  let monthP=null,mw=0; r.forEach(p=>{ if(S.st[p.id].month>mw){mw=S.st[p.id].month;monthP=p} });
+  document.getElementById('bigTiles').innerHTML = `
+    <div class="tile"><div class="v">${g.length}</div><div class="k">${t.tGames}</div></div>
+    <div class="tile"><div class="v">${favV?esc(V(favV).name.replace('Uno ','')):'–'}</div><div class="k">${t.tFav}${favV?` (${fc})`:''}</div></div>
+    <div class="tile"><div class="v">${streakP?streak:'–'}</div><div class="k">${t.tStreak}${streakP?` · ${esc(streakP.name)}`:''}</div></div>
+    <div class="tile"><div class="v">${monthP?esc(monthP.name):'–'}</div><div class="k">${t.tTop(mn)}${monthP?` (${t.winsN(mw)})`:''}</div></div>`;
+
+  document.getElementById('playerTable').innerHTML = `<tr><th>${t.hPlayer}</th><th class="num">${t.hWins}</th><th class="num">${t.hPlayed}</th><th class="num">${t.hPct}</th><th class="num">${t.hCur}</th><th class="num">${t.hBest}</th><th class="num">${t.hMonth(mn)}</th><th>${t.hBestV}</th></tr>` +
+    r.map(p=>{const s=S.st[p.id]; return `<tr><td><span class="dot" style="display:inline-block;background:${pcolor(p)};margin-right:6px;width:10px;height:10px"></span>${esc(p.name)}</td>
+      <td class="num">${s.wins}</td><td class="num">${s.played}</td><td class="num">${s.pct}%</td><td class="num">${s.cur}</td><td class="num">${s.best}</td><td class="num">${s.month}</td>
+      <td>${s.bestV?esc(V(s.bestV).name)+` (${s.bestVw})`:'–'}</td></tr>`}).join('');
+
+  document.getElementById('versionTable').innerHTML = `<tr><th>${t.hVersion}</th><th class="num">${t.hGames}</th>${r.map(p=>`<th class="num">${t.hPWins(esc(p.name))}</th>`).join('')}</tr>` +
+    VERSIONS.map(v=>`<tr><td>${v.name}</td><td class="num">${vCount[v.id]||0}</td>${r.map(p=>`<td class="num">${S.st[p.id].byV[v.id]||0}</td>`).join('')}</tr>`).join('');
+
+  let h = `<tr><th>${t.hMatch}</th><th class="num">${t.hTogether}</th><th>${t.hResult}</th></tr>`;
+  let any=false;
+  for(let i=0;i<r.length;i++) for(let j=i+1;j<r.length;j++){
+    const a=r[i], b=r[j]; let both=0, aw=0, bw=0;
+    g.forEach(x=>{ if(x.players.includes(a.id)&&x.players.includes(b.id)){both++; if(x.w===a.id)aw++; if(x.w===b.id)bw++;} });
+    if(!both) continue; any=true;
+    const res = aw===bw ? t.tied(aw,bw) : (aw>bw ? t.leads(esc(a.name),aw,bw) : t.leads(esc(b.name),bw,aw));
+    h += `<tr><td>${esc(a.name)} ${t.vs} ${esc(b.name)}</td><td class="num">${both}</td><td>${res}</td></tr>`;
+  }
+  document.getElementById('h2hTable').innerHTML = any ? h : `<tr><td class="muted">${t.playFirst}</td></tr>`;
+
+  document.getElementById('barLegend').innerHTML = legendHTML(r);
+  const used = VERSIONS.filter(v=>vCount[v.id]);
+  const vs = used.length ? used : VERSIONS;
+  if(barChart) barChart.destroy();
+  if(window.Chart){
+    barChart = new Chart(document.getElementById('barChart'), {type:'bar',
+      data:{labels:vs.map(v=>v.name.replace('Uno ','')),
+        datasets:r.map(p=>({label:p.name, data:vs.map(v=>S.st[p.id].byV[v.id]||0), backgroundColor:pcolor(p),
+          borderRadius:{topLeft:4,topRight:4}, borderSkipped:'bottom', borderColor:'#191919', borderWidth:{left:1,right:1}, maxBarThickness:28}))},
+      options:chartOpts(false, S)});
+  }
+}
+
+/* ---------- HISTORY ---------- */
+function renderHistory(S){
+  const t=T(); const el = document.getElementById('history');
+  if(!S.games.length){ el.innerHTML=`<p class="muted">${t.noGames}</p>`; return; }
+  const list = [...S.games].reverse();
+  el.innerHTML = list.map((g,i)=>{
+    const d = new Date(g.t);
+    const when = d.toLocaleDateString(loc(),{weekday:'short',month:'short',day:'numeric'})+' · '+d.toLocaleTimeString(loc(),{hour:'numeric',minute:'2-digit'});
+    const others = g.players.filter(x=>x!==g.w).map(pname).join(', ');
+    return `<div class="hrow"><span class="vtag" style="background:${V(g.v).c}">${V(g.v).name.replace('Uno ','')}</span>
+      <div class="info">👑 <b>${pname(g.w)}</b> ${t.won} <small>${t.game} ${S.games.length-i} · ${t.vs} ${others} · ${when}</small></div>
+      <button class="x" data-del="${g.id}" aria-label="${t.del}">✕</button></div>`;
+  }).join('');
+}
+document.getElementById('history').onclick = e=>{
+  const b=e.target.closest('[data-del]'); if(!b) return; const t=T();
+  ask({title:t.delT,text:t.delX,ok:t.del,danger:true}).then(y=>{
+    if(y){ data.games = data.games.filter(g=>g.id!==b.dataset.del); save(); renderAll(); toast(t.deleted); } });
+};
+
+/* ---------- SETTINGS ---------- */
+function renderSettings(){
+  const t=T();
+  document.getElementById('playerList').innerHTML = data.players.map(p=>`
+    <div class="hrow"><div class="dot" style="background:${pcolor(p)}"></div>
+      <div class="info"><b>${esc(p.name)}</b><small>${p.active?t.playing:t.sitting}</small></div>
+      <button class="chip" data-ren="${p.id}">${t.rename}</button>
+      <button class="chip ${p.active?'':'on'}" style="--chipc:#555" data-tog="${p.id}">${p.active?t.hide:t.back}</button></div>`).join('');
+}
+document.getElementById('playerList').onclick = e=>{
+  const t=T(); const r=e.target.closest('[data-ren]'), tg=e.target.closest('[data-tog]');
+  if(r){ const p=P(r.dataset.ren); ask({title:t.renameT(p.name),ok:t.save,input:p.name}).then(n=>{ if(n&&n.trim()){ p.name=n.trim().slice(0,20); save(); renderAll(); } }); }
+  if(tg){ const p=P(tg.dataset.tog);
+    if(p.active && data.players.filter(x=>x.active).length<=2){ toast(t.keep2); return; }
+    p.active=!p.active; if(p.active&&sel.players) sel.players.add(p.id); save(); renderAll(); }
+};
+document.getElementById('addBtn').onclick = ()=>{
+  const t=T(); const inp=document.getElementById('newName'); const n=inp.value.trim().slice(0,20);
+  if(!n) return;
+  if(data.players.some(p=>p.name.toLowerCase()===n.toLowerCase())){ toast(t.taken); return; }
+  const used = new Set(data.players.map(p=>p.color)); let c=0; while(used.has(c) && c<SERIES.length-1) c++;
+  const p={id:uid(),name:n,active:true,color:c}; data.players.push(p); if(sel.players) sel.players.add(p.id);
+  inp.value=''; save(); renderAll(); toast(t.joined(n));
+};
+document.getElementById('exportBtn').onclick = async ()=>{
+  const t=T(); const txt=JSON.stringify(data);
+  try{ await navigator.clipboard.writeText(txt); toast(t.copied); }
+  catch(_){ ask({title:t.yourB,text:t.yourBX,area:txt,ok:t.done,noCancel:true}); }
+};
+document.getElementById('importBtn').onclick = ()=>{
+  const t=T();
+  ask({title:t.restT,text:t.restX,area:'',ok:t.restore,danger:true}).then(x=>{
+    if(!x) return;
+    try{ const d=JSON.parse(x); if(!Array.isArray(d.players)||!Array.isArray(d.games)) throw 0;
+      data=d; sel={v:null,players:null,w:null}; save(); renderAll(); toast(t.restored(d.games.length)); }
+    catch(_){ toast(t.notB); }
+  });
+};
+document.getElementById('resetBtn').onclick = ()=>{
+  const t=T();
+  ask({title:t.eraseT,text:t.eraseX,ok:t.eraseB,danger:true}).then(y=>{
+    if(y){ data=defaultData(); sel={v:null,players:null,w:null}; save(); renderAll(); toast(t.fresh); } });
+};
+
+/* ---------- UI helpers ---------- */
+function ask({title,text='',ok,danger=false,input=null,area=null,noCancel=false}){
+  return new Promise(res=>{
+    const m=document.getElementById('modal');
+    document.getElementById('mTitle').textContent=title;
+    document.getElementById('mText').textContent=text;
+    const f=document.getElementById('mField');
+    f.innerHTML = input!==null ? '<input type="text" id="mIn" maxlength="20" style="margin-bottom:4px">' : area!==null ? '<textarea id="mIn"></textarea>' : '';
+    const inp=document.getElementById('mIn'); if(inp){ inp.value = input!==null?input:area; }
+    const okB=document.getElementById('mOk'), cB=document.getElementById('mCancel');
+    okB.textContent=ok||T().ok; okB.style.background = danger?'#b71c1c':''; cB.style.display = noCancel?'none':'';
+    m.classList.add('on'); (inp||okB).focus(); if(inp&&area) inp.select();
+    const done=v=>{ m.classList.remove('on'); okB.onclick=cB.onclick=null; res(v); };
+    okB.onclick=()=>done(inp?inp.value:true); cB.onclick=()=>done(null);
+  });
+}
+let toastT;
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2600); }
+function confetti(){
+  const cols=['#e53935','#fbc02d','#43a047','#1e88e5','#ffd54f'];
+  for(let i=0;i<60;i++){ const c=document.createElement('div'); c.className='conf';
+    c.style.left=Math.random()*100+'vw'; c.style.background=cols[i%cols.length];
+    c.style.animationDuration=(1.6+Math.random()*1.6)+'s'; c.style.animationDelay=(Math.random()*.4)+'s';
+    document.body.appendChild(c); setTimeout(()=>c.remove(),3800); }
+}
+let page='play';
+document.querySelector('nav').onclick = e=>{
+  const b=e.target.closest('[data-p]'); if(!b) return; page=b.dataset.p;
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id==='p-'+page));
+  renderAll(); window.scrollTo({top:0,behavior:'smooth'});
+};
+function renderAll(){
+  const S = computeStats();
+  renderThrone(S); renderPlay();
+  if(page==='scores') renderScores(S);
+  if(page==='stats') renderStats(S);
+  if(page==='history') renderHistory(S);
+  if(page==='settings') renderSettings();
+}
+load(); applyLang(); renderAll();
+</script>
+</body>
+</html>
