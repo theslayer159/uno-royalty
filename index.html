@@ -5,9 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0b">
 <title>Uno Royalty</title>
-<meta name="claude:search" content="A family Uno scoreboard, in English or French, that records who won each game and which Uno version was played. It shows a leaderboard with a crown for the current leader, win stats, streaks, head-to-head records and charts. Bold red, yellow, green and blue card colours on a dark background. Also known as a game score tracker or card game leaderboard.">
+<meta name="claude:search" content="A family Uno scoreboard, in English or French, that records who won each game and which Uno version was played. It shows a podium with the leader on a throne and last place dressed as a jester, cartoon player characters, a leaderboard, stats, badges, a hall of fame and charts, plus a full-screen TV mode. Bold red, yellow, green and blue card colours on a dark background. Also known as a game score tracker or card game leaderboard.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
   :root{
     --red:#e53935; --yellow:#fbc02d; --green:#43a047; --blue:#1e88e5;
@@ -15,50 +14,49 @@
     --line:#303030; --gold:#ffd54f;
     --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
   }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
   html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  body{padding-bottom:84px;min-height:100vh;
+  body{padding-bottom:calc(84px + env(safe-area-inset-bottom));min-height:100vh;overflow-x:clip;
     background:
       radial-gradient(circle at 10% 0%, rgba(229,57,53,.18), transparent 40%),
       radial-gradient(circle at 100% 30%, rgba(30,136,229,.15), transparent 40%),
       radial-gradient(circle at 0% 100%, rgba(67,160,71,.15), transparent 40%),
       var(--bg);}
-  .wrap{max-width:720px;margin:0 auto;padding:16px}
-  /* Header / throne */
+  .wrap{max-width:720px;margin:0 auto;padding:16px;padding-top:max(16px,env(safe-area-inset-top))}
   header{text-align:center;padding:8px 0 4px;position:relative}
-  #langBtn{position:absolute;right:0;top:4px;background:var(--card2);color:var(--ink);border:2px solid #333;border-radius:999px;padding:6px 12px;font-weight:800;cursor:pointer}
+  .hbtn{position:absolute;top:4px;background:var(--card2);color:var(--ink);border:2px solid #333;border-radius:999px;padding:6px 12px;font-weight:800;cursor:pointer;font-size:14px}
+  #langBtn{right:0} #tvBtn{left:0}
   .title{font-weight:900;font-style:italic;font-size:34px;letter-spacing:-1px;margin:0;line-height:1}
   .title span{display:inline-block;padding:0 2px}
   .title .c1{color:var(--red)} .title .c2{color:var(--yellow)} .title .c3{color:var(--green)} .title .c4{color:var(--blue)}
   .sub{color:var(--ink2);font-size:13px;margin-top:4px}
-  .throne{margin:14px 0 6px;border-radius:22px;padding:18px 16px;text-align:center;position:relative;overflow:hidden;
+  .throne{margin:14px 0 6px;border-radius:22px;padding:14px 16px;text-align:center;position:relative;overflow:hidden;
     background:linear-gradient(135deg,#2a1d00,#191919 60%);border:2px solid var(--gold);box-shadow:0 0 24px rgba(255,213,79,.25)}
   .throne .crown{font-size:46px;display:block;animation:bob 2.4s ease-in-out infinite}
-  @keyframes bob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-6px) rotate(6deg)}}
-  .throne .who{font-size:28px;font-weight:900;font-style:italic;margin-top:4px}
+  .throne .avs{display:flex;justify-content:center;gap:4px}
+  .throne .avs svg{width:64px;height:83px;animation:bob 2.4s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-5px) rotate(4deg)}}
+  .throne .who{font-size:26px;font-weight:900;font-style:italic;margin-top:2px}
   .throne .label{color:var(--gold);font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:12px}
   .throne .detail{color:var(--ink2);font-size:13px;margin-top:4px}
-  /* Cards */
   .card{background:var(--card);border-radius:18px;padding:16px;margin:12px 0;border:1px solid rgba(255,255,255,.08)}
   h2{font-size:18px;margin:0 0 12px;font-weight:800;font-style:italic}
-  h3{font-size:14px;margin:16px 0 8px;color:var(--ink2);font-weight:700;text-transform:uppercase;letter-spacing:1px}
-  /* chips */
+  h3{font-size:14px;margin:16px 0 8px;color:var(--ink2);font-weight:700}
   .chips{display:flex;flex-wrap:wrap;gap:8px}
-  .chip{border:2px solid transparent;background:var(--card2);color:var(--ink);padding:10px 14px;border-radius:999px;font-weight:700;font-size:14px;cursor:pointer}
+  .chip{border:2px solid transparent;background:var(--card2);color:var(--ink);padding:10px 14px;border-radius:999px;font-weight:700;font-size:14px;cursor:pointer;min-height:44px}
   .chip.on{border-color:#fff;background:var(--chipc,#444);color:#fff}
-  .chip.on.dark{color:#111}
-  /* winner cards */
+  .chip.sm{padding:6px 12px;min-height:36px;font-size:13px}
   .winners{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
   .ucard{aspect-ratio:2/3;border-radius:14px;border:4px solid #fff;display:flex;align-items:center;justify-content:center;flex-direction:column;
-    cursor:pointer;position:relative;color:#fff;font-weight:900;font-style:italic;font-size:18px;text-align:center;padding:6px;
-    box-shadow:0 4px 10px rgba(0,0,0,.5);transition:transform .15s}
-  .ucard::before{content:"";position:absolute;inset:14% 8%;background:rgba(255,255,255,.95);border-radius:50%;transform:rotate(-30deg)}
-  .ucard span{position:relative;color:#111;word-break:break-word}
+    cursor:pointer;position:relative;color:#fff;font-weight:900;font-style:italic;font-size:17px;text-align:center;padding:6px;
+    box-shadow:0 4px 10px rgba(0,0,0,.5);transition:transform .15s;overflow:visible}
+  .ucard::before{content:"";position:absolute;inset:10% 6%;background:rgba(255,255,255,.95);border-radius:50%;transform:rotate(-30deg)}
+  .ucard svg{position:relative;width:70%;height:auto}
+  .ucard span{position:relative;color:#111;word-break:break-word;margin-top:-4px}
   .ucard.sel{transform:translateY(-8px) scale(1.04);box-shadow:0 0 0 4px var(--gold),0 10px 20px rgba(0,0,0,.6)}
-  .ucard.sel::after{content:"👑";position:absolute;top:-22px;font-size:28px}
+  .ucard.sel::after{content:"👑";position:absolute;top:-24px;font-size:28px}
   .ucard.off{opacity:.25;pointer-events:none}
   .bg-red{background:var(--red)} .bg-yellow{background:var(--yellow)} .bg-green{background:var(--green)} .bg-blue{background:var(--blue)}
-  /* buttons */
   .btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:900;font-style:italic;cursor:pointer;color:#fff;background:var(--red);margin-top:16px}
   .btn:disabled{opacity:.35}
   .btn.ghost{background:var(--card2);font-style:normal;font-weight:700;font-size:15px;padding:12px}
@@ -66,15 +64,13 @@
   .row{display:flex;gap:8px;align-items:center}
   .row > *{flex:1}
   input[type=text]{width:100%;background:var(--card2);border:2px solid #333;color:var(--ink);border-radius:12px;padding:12px;font-size:16px}
-  /* leaderboard */
   .lb{display:flex;flex-direction:column;gap:8px}
-  .lbrow{display:flex;align-items:center;gap:12px;background:var(--card2);border-radius:14px;padding:12px}
-  .rank{font-weight:900;font-style:italic;font-size:22px;width:30px;text-align:center}
-  .dot{width:14px;height:14px;border-radius:50%;flex:none}
+  .lbrow{display:flex;align-items:center;gap:10px;background:var(--card2);border-radius:14px;padding:8px 12px}
+  .lbrow svg{width:40px;height:52px;flex:none}
+  .rank{font-weight:900;font-style:italic;font-size:22px;width:30px;text-align:center;flex:none}
   .lbname{flex:1;font-weight:800;font-size:17px}
-  .lbwins{font-weight:900;font-size:24px}
+  .lbwins{font-weight:900;font-size:24px;text-align:right}
   .lbsmall{color:var(--ink2);font-size:12px;text-align:right}
-  /* stats */
   .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
   .tile{background:var(--card2);border-radius:14px;padding:12px}
   .tile .v{font-size:26px;font-weight:900}
@@ -85,43 +81,116 @@
   td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   .scroll{overflow-x:auto}
   .chartbox{position:relative;height:260px}
-  /* history */
   .hist{display:flex;flex-direction:column;gap:8px}
-  .hrow{display:flex;align-items:center;gap:10px;background:var(--card2);border-radius:12px;padding:10px 12px}
+  .hrow{display:flex;align-items:center;gap:10px;background:var(--card2);border-radius:12px;padding:10px 12px;flex-wrap:wrap}
   .hrow .vtag{font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;color:#fff;white-space:nowrap}
-  .hrow .info{flex:1;font-size:14px}
+  .hrow .info{flex:1;font-size:14px;min-width:120px}
   .hrow .info small{color:var(--ink2);display:block}
-  .x{background:none;border:0;color:var(--ink2);font-size:20px;cursor:pointer;padding:4px 8px}
+  .hrow svg{width:36px;height:47px;flex:none}
+  .x{background:none;border:0;color:var(--ink2);font-size:20px;cursor:pointer;padding:4px 8px;min-height:44px}
   .muted{color:var(--ink2);font-size:14px}
-  /* nav */
   nav{position:fixed;bottom:0;left:0;right:0;background:rgba(15,15,15,.96);border-top:1px solid #2a2a2a;display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5;backdrop-filter:blur(8px)}
   nav .in{display:flex;max-width:720px;width:100%}
   nav button{flex:1;background:none;border:0;color:var(--ink2);padding:10px 2px 12px;font-size:11px;font-weight:700;cursor:pointer}
   nav button b{display:block;font-size:22px;margin-bottom:2px}
   nav button.on{color:#fff}
-  nav button.on b{transform:scale(1.15)}
   .page{display:none} .page.on{display:block}
-  /* toast + confetti */
-  .toast{position:fixed;left:50%;top:20px;transform:translateX(-50%) translateY(-120px);background:var(--gold);color:#111;font-weight:900;font-style:italic;
-    padding:14px 22px;border-radius:999px;transition:transform .35s;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.5);font-size:17px;text-align:center}
+  .toast{position:fixed;left:50%;top:20px;transform:translateX(-50%) translateY(-140px);background:var(--gold);color:#111;font-weight:900;font-style:italic;
+    padding:14px 22px;border-radius:999px;transition:transform .35s;z-index:40;box-shadow:0 6px 20px rgba(0,0,0,.5);font-size:17px;text-align:center;max-width:92vw}
   .toast.show{transform:translateX(-50%) translateY(0)}
-  .conf{position:fixed;top:-20px;width:10px;height:16px;z-index:19;pointer-events:none;border-radius:2px;animation:fall linear forwards}
+  .conf{position:fixed;top:-20px;width:10px;height:16px;z-index:39;pointer-events:none;border-radius:2px;animation:fall linear forwards}
   @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-  .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:30;padding:20px}
-  .modal.on{display:flex}
-  .mbox{background:var(--card);border:2px solid #333;border-radius:20px;padding:20px;width:100%;max-width:420px}
-  .mbox h2{margin-bottom:8px} .mbox p{color:var(--ink2);margin:0 0 12px;font-size:15px}
-  textarea{width:100%;height:120px;background:var(--card2);border:2px solid #333;color:var(--ink);border-radius:12px;padding:10px;font-size:13px}
-  .btn:focus-visible,.chip:focus-visible,.ucard:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
   .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--ink2);margin-bottom:8px}
   .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:30;padding:16px}
+  .modal.on{display:flex}
+  .mbox{background:var(--card);border:2px solid #333;border-radius:20px;padding:20px;width:100%;max-width:460px;max-height:92vh;overflow:auto}
+  .mbox h2{margin-bottom:8px} .mbox p{color:var(--ink2);margin:0 0 12px;font-size:15px}
+  textarea{width:100%;height:140px;background:var(--card2);border:2px solid #333;color:var(--ink);border-radius:12px;padding:10px;font-size:14px;font-family:inherit}
+  .btn:focus-visible,.chip:focus-visible,.ucard:focus-visible,.sw button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+  /* podium */
+  .podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:8px 0 4px}
+  .pcol{display:flex;flex-direction:column;align-items:center;text-align:center;flex:1}
+  .pcol.mid{flex:1}.pcol.top{flex:1.5}.pcol.bot{flex:1}
+  .pavs{display:flex;justify-content:center;align-items:flex-end;width:100%}
+  .pavs svg{width:100%;max-width:80px;height:auto}
+  .top .pavs svg{max-width:96px}
+  .throneart{position:relative;width:100%;display:flex;justify-content:center}
+  .throneart .chair{position:absolute;inset:-6% 4% 0 4%;z-index:0}
+  .throneart .pavs{position:relative;z-index:1;padding:14% 10% 4%}
+  .pname{font-weight:900;font-style:italic;font-size:15px;margin-top:4px;line-height:1.15}
+  .ptitle{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+  .top .ptitle{color:var(--gold)} .bot .ptitle{color:#ff8a80}
+  .pstep{width:100%;border-radius:10px 10px 0 0;margin-top:6px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;font-style:italic;color:#111}
+  .top .pstep{height:34px;background:linear-gradient(#ffe082,#ffb300)}
+  .mid .pstep{height:58px;background:#bdbdbd}
+  .bot .pstep{height:20px;background:#6d4c41;color:#fff;font-size:14px}
+  .pwins{font-size:12px;color:var(--ink2)}
+  .talk{background:var(--card2);border-radius:14px;padding:12px 14px;margin-top:12px;display:flex;gap:10px;align-items:center;font-size:15px}
+  .talk div{flex:1}
+  .talk b{color:var(--gold)}
+  .reroll{background:none;border:2px solid #333;border-radius:999px;color:var(--ink);font-size:18px;cursor:pointer;min-width:44px;min-height:44px}
+  .dealer{display:flex;align-items:center;gap:12px}
+  .dealer svg{width:44px;height:57px;flex:none}
+  .dealer div{flex:1;font-size:15px}
+  .dealer b{font-size:19px;font-style:italic}
+  .timeline{display:flex;height:34px;border-radius:8px;overflow:hidden;background:var(--card2)}
+  .timeline i{flex:1;min-width:1px}
+  .timeline i.tie{background:repeating-linear-gradient(45deg,#555 0 4px,#333 4px 8px)}
+  .tlx{display:flex;justify-content:space-between;color:var(--ink2);font-size:12px;margin-top:4px}
+  .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .badge{font-size:12px;font-weight:700;padding:5px 9px;border-radius:999px;background:#3a2f00;color:var(--gold);border:1px solid #6b5600}
+  .badge.lock{background:transparent;color:#5c5c5c;border-color:#333}
+  .bplayer{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+  .bplayer svg{width:40px;height:52px;flex:none}
+  .fame{display:flex;align-items:center;gap:10px;background:var(--card2);border-radius:12px;padding:8px 12px}
+  .fame svg{width:36px;height:47px;flex:none}
+  .fame .info{flex:1}
+  .fame small{color:var(--ink2);display:block}
+  .sw{display:flex;flex-wrap:wrap;gap:8px}
+  .sw button{width:40px;height:40px;border-radius:50%;border:3px solid #333;cursor:pointer}
+  .sw button.on{border-color:#fff;box-shadow:0 0 0 2px var(--gold)}
+  #avPreview{display:flex;justify-content:center}
+  #avPreview svg{width:120px;height:156px}
+  .switchrow{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:8px 0}
+  .switchrow span{font-weight:700}
+  .tog{width:56px;height:32px;border-radius:999px;border:0;background:#444;position:relative;cursor:pointer;flex:none}
+  .tog::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
+  .tog.on{background:var(--green)} .tog.on::after{left:28px}
+
+  /* TV mode */
+  #tv{display:none}
+  body.tv{padding:0;overflow:hidden}
+  body.tv .wrap, body.tv nav{display:none}
+  body.tv #tv{display:grid;grid-template-columns:1.35fr 1fr;gap:2vw;height:100vh;padding:2.5vh 2.5vw;align-items:stretch}
+  body.tv.tvplay #tv{display:none}
+  body.tv.tvplay .wrap{display:block;height:100vh;overflow:auto;max-width:900px}
+  body.tv.tvplay .wrap header, body.tv.tvplay .wrap #throne{display:none}
+  #tv .tvl, #tv .tvr{background:rgba(25,25,25,.85);border-radius:2vw;padding:2vh 2vw;border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;min-height:0}
+  #tv .tvr{gap:1.6vh;overflow:hidden}
+  #tv .tvhead{display:flex;align-items:center;gap:1vw}
+  #tv .tvhead .title{font-size:4.2vh;flex:1}
+  #tv .tvhead button{font-size:2.2vh;min-height:5vh}
+  #tv .podium{flex:1;align-items:flex-end;margin:0}
+  #tv .pavs svg{max-width:20vh}
+  #tv .top .pavs svg{max-width:24vh}
+  #tv .pname{font-size:3.4vh} #tv .ptitle{font-size:1.8vh} #tv .pwins{font-size:2vh}
+  #tv .mid .pstep{height:11vh;font-size:5vh} #tv .top .pstep{height:6vh} #tv .bot .pstep{height:4vh;font-size:2.4vh}
+  #tv .talk{font-size:2.4vh;margin-top:1.5vh}
+  #tv .lbrow{padding:.6vh 1vw} #tv .lbrow svg{width:5vh;height:6.5vh} #tv .lbname{font-size:2.6vh} #tv .lbwins{font-size:3.2vh} #tv .rank{font-size:2.8vh} #tv .lbsmall{font-size:1.6vh}
+  #tv h2{font-size:2.6vh;margin:0 0 1vh}
+  #tv .dealer b{font-size:3vh} #tv .dealer div{font-size:2.2vh} #tv .dealer svg{width:6vh;height:8vh}
+  #tv .tvmode{display:flex;gap:.6vw}
+  #tv .tvmode .chip{font-size:1.9vh;min-height:4.4vh;padding:.6vh 1.2vw}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <button id="langBtn" aria-label="Changer de langue / Change language">FR</button>
+    <button class="hbtn" id="tvBtn">📺 TV</button>
+    <button class="hbtn" id="langBtn" aria-label="Changer de langue / Change language">FR</button>
     <h1 class="title"><span class="c1">U</span><span class="c2">N</span><span class="c3">O</span> <span class="c4">Royalty</span></h1>
     <div class="sub" data-i="sub">Family Uno scoreboard</div>
   </header>
@@ -130,6 +199,7 @@
 
   <!-- PLAY -->
   <section class="page on" id="p-play">
+    <div class="card dealer" id="dealerCard"></div>
     <div class="card">
       <h2 data-i="q1">1. Which Uno?</h2>
       <div class="chips" id="versionChips"></div>
@@ -142,11 +212,18 @@
       <h2 data-i="q3">3. Who won? 👑</h2>
       <div class="winners" id="winnerCards"></div>
       <button class="btn" id="saveBtn" disabled>Save this win!</button>
+      <button class="btn ghost" id="backTvBtn" style="display:none" data-i="backTv">📺 Back to TV</button>
     </div>
   </section>
 
   <!-- SCORES -->
   <section class="page" id="p-scores">
+    <div class="card">
+      <div class="chips modeChips" style="justify-content:center;margin-bottom:8px"></div>
+      <div id="podium"></div>
+      <div class="talk" id="talk"></div>
+      <div class="talk" id="duty"></div>
+    </div>
     <div class="card">
       <h2 data-i="lb">Leaderboard</h2>
       <div class="lb" id="leaderboard"></div>
@@ -156,6 +233,11 @@
       <div class="legend" id="lineLegend"></div>
       <div class="chartbox"><canvas id="lineChart" aria-label="Running total of wins per player, game by game"></canvas></div>
     </div>
+    <div class="card">
+      <h2 data-i="ctl">Crown timeline</h2>
+      <p class="muted" style="margin-top:-6px" data-i="ctlnote">Who held the crown after each game.</p>
+      <div id="timeline"></div>
+    </div>
   </section>
 
   <!-- STATS -->
@@ -163,6 +245,15 @@
     <div class="card">
       <h2 data-i="big">The big numbers</h2>
       <div class="tiles" id="bigTiles"></div>
+    </div>
+    <div class="card">
+      <h2 data-i="fame">Hall of Fame</h2>
+      <p class="muted" style="margin-top:-6px" data-i="famenote">The champion of each month.</p>
+      <div class="hist" id="fameList"></div>
+    </div>
+    <div class="card">
+      <h2 data-i="bdg">Badges</h2>
+      <div id="badgeList"></div>
     </div>
     <div class="card">
       <h2 data-i="pstats">Player stats</h2>
@@ -197,10 +288,22 @@
       <div class="chips" id="langChips"><button class="chip" data-lang="en" style="--chipc:#1e88e5">English</button><button class="chip" data-lang="fr" style="--chipc:#1e88e5">Français</button></div>
     </div>
     <div class="card">
+      <h2 data-i="disp">Screen and sound</h2>
+      <div class="switchrow"><span data-i="wake">☀️ Keep screen on</span><button class="tog" id="wakeTog" aria-label="Keep screen on"></button></div>
+      <div class="switchrow"><span data-i="sound">🔊 Sound effects</span><button class="tog" id="soundTog" aria-label="Sound effects"></button></div>
+      <button class="btn ghost" id="tvBtn2" data-i="tvmode">📺 Start TV mode</button>
+    </div>
+    <div class="card">
       <h2 data-i="players">Players</h2>
       <div id="playerList" class="hist"></div>
       <h3 data-i="addp">Add a player</h3>
-      <div class="row"><input type="text" id="newName" placeholder="Name" data-ph="name" maxlength="20"><button class="btn" style="margin:0;flex:0 0 90px" id="addBtn" data-i="add">Add</button></div>
+      <div class="row"><input type="text" id="newName" placeholder="Name" data-ph="name" maxlength="20"><button class="btn" style="margin:0;flex:0 0 100px" id="addBtn" data-i="add">Add</button></div>
+    </div>
+    <div class="card">
+      <h2 data-i="dutyT">Jester's duties</h2>
+      <p class="muted" style="margin-top:-6px" data-i="dutyNote">Funny tasks for last place. One per line.</p>
+      <textarea id="dutyText"></textarea>
+      <div class="row"><button class="btn ghost" id="dutyReset" data-i="dutyReset">Use the default list</button><button class="btn ghost" id="dutySave" data-i="save">Save</button></div>
     </div>
     <div class="card">
       <h2 data-i="backup">Backup</h2>
@@ -210,6 +313,27 @@
       <button class="btn danger" id="resetBtn" data-i="erase">Erase everything</button>
     </div>
   </section>
+</div>
+
+<!-- TV MODE -->
+<div id="tv">
+  <div class="tvl">
+    <div class="tvhead">
+      <h1 class="title"><span class="c1">U</span><span class="c2">N</span><span class="c3">O</span> <span class="c4">Royalty</span></h1>
+      <div class="tvmode modeChips"></div>
+    </div>
+    <div class="podium" id="tvPodium"></div>
+    <div class="talk" id="tvTalk"></div>
+  </div>
+  <div class="tvr">
+    <div class="tvhead">
+      <button class="chip" id="tvPlay" data-i="tvRecord" style="--chipc:var(--red);background:var(--red);color:#fff">🃏 Record a game</button>
+      <button class="chip" id="tvExit" data-i="tvExit">✕ Exit TV</button>
+    </div>
+    <div class="dealer" id="tvDealer"></div>
+    <div class="talk" id="tvDuty" style="margin-top:0"></div>
+    <div><h2 data-i="lb">Leaderboard</h2><div class="lb" id="tvLb"></div></div>
+  </div>
 </div>
 
 <nav><div class="in">
@@ -225,8 +349,20 @@
   <div id="mField"></div>
   <div class="row"><button class="btn ghost" id="mCancel" data-i="cancel">Cancel</button><button class="btn" id="mOk">OK</button></div>
 </div></div>
+<div class="modal" id="avModal" role="dialog" aria-modal="true"><div class="mbox">
+  <h2 id="avTitle"></h2>
+  <div id="avPreview"></div>
+  <h3 data-i="avType">Type</h3><div class="chips" id="avG"></div>
+  <h3 data-i="avHair">Hair</h3><div class="chips" id="avH"></div>
+  <h3 data-i="avHC">Hair colour</h3><div class="sw" id="avHC"></div>
+  <h3 data-i="avSkin">Skin tone</h3><div class="sw" id="avS"></div>
+  <h3 data-i="avX">Extras</h3><div class="chips" id="avXs"></div>
+  <div class="row"><button class="btn ghost" id="avCancel" data-i="cancel">Cancel</button><button class="btn" id="avSave" data-i="save">Save</button></div>
+</div></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
+{
 const KEY = 'unoRoyalty.v1', LKEY = 'unoRoyalty.lang';
 const VERSIONS = [
   {id:'original', name:'Uno Original', c:'#e53935'},
@@ -239,6 +375,9 @@ const VERSIONS = [
 ];
 const SERIES = ['--s1','--s2','--s3','--s4','--s5','--s6','--s7','--s8'].map(v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim());
 const CARD_BG = ['bg-red','bg-blue','bg-green','bg-yellow'];
+const HAIRC = ['#1f1f1f','#6b4226','#e6c068','#b8461b','#9e9e9e','#f0f0f0','#3d7bfd','#ff6fae'];
+const SKIN = ['#ffe0c4','#f5c99b','#e0a878','#c68642','#8d5524','#5a3825'];
+const HAIRS = ['short','spiky','curly','long','longcurly','ponytail','bun','afro','sides','bald'];
 
 /* ---------- TRANSLATIONS ---------- */
 const TX = {
@@ -258,20 +397,49 @@ const TX = {
   saveFail:'⚠️ Could not save on this phone',
   played:(p,pc)=>`${p} played · ${pc}%`, noPlayers:'No players yet.', start:'Start', game:'Game',
   tipGame:(i,v,w)=>`Game ${i} · ${v} · won by ${w}`,
-  tGames:'Games played', tFav:'Most played version', tStreak:'Longest streak', tTop:m=>`Top in ${m}`, winsN:n=>`${n} wins`,
+  tGames:'Games played', tFav:'Most played version', tStreak:'Longest streak', tTop:m=>`Top in ${m}`, winsN:n=>`${n} win${n===1?'':'s'}`,
   hPlayer:'Player', hWins:'Wins', hPlayed:'Played', hPct:'Win %', hCur:'Streak now', hBest:'Best streak', hMonth:m=>`Wins in ${m}`, hBestV:'Best version',
   hVersion:'Version', hGames:'Games', hPWins:n=>`${n} wins`, hMatch:'Matchup', hTogether:'Games together', hResult:'Result',
   tied:(a,b)=>`Tied <span style="white-space:nowrap">${a}–${b}</span>`, leads:(n,a,b)=>`${n} leads <span style="white-space:nowrap">${a}–${b}</span>`, playFirst:'Play some games first!',
   noGames:'No games yet. Go play! 🃏', won:'won', vs:'vs',
   delT:'Delete this game?', delX:'The scores will be updated without it.', del:'Delete', deleted:'Game deleted',
-  playing:'Playing', sitting:'Sitting out (hidden from the Play page)', rename:'Rename', hide:'Hide', back:'Bring back',
+  playing:'Playing', sitting:'Sitting out (hidden from the Play page)', rename:'Rename', hide:'Hide', back:'Bring back', look:'🎨 Look',
   renameT:n=>`Rename ${n}`, save:'Save', keep2:'Keep at least 2 players', taken:'That name is already taken', joined:n=>`${n} joined the game!`,
   copied:'Backup copied 📋 Paste it in a note or email to yourself', yourB:'Your backup',
   yourBX:'Copy all of this text and keep it somewhere safe, like a note or an email to yourself.', done:'Done',
   restT:'Restore a backup', restX:'Paste your backup text below. It replaces what is on this phone now.', restore:'Restore',
   restored:n=>`Backup restored: ${n} games`, notB:'That text is not an Uno Royalty backup',
   eraseT:'Erase everything?', eraseX:'All games and players will be deleted. This cannot be undone. Copy a backup first if you might want them back.',
-  eraseB:'Erase all', fresh:'Fresh start!'
+  eraseB:'Erase all', fresh:'Fresh start!',
+  // v2
+  allTime:'👑 All-time', thisMonth:m=>`📅 ${m}`, jester:'Court Jester', jesters:'Court Jesters', noMonth:'No games yet this month. The throne is up for grabs!',
+  podEmpty:'Play a game to fill the podium!',
+  ctl:'Crown timeline', ctlnote:'Who held the crown after each game.', tlTie:'Shared crown', reign:(n,k)=>`Longest reign: ${n}, ${k} games in a row`,
+  fame:'Hall of Fame', famenote:'The champion of each month.', fameNow:'Leading this month', fameNone:'Finish a month of games to enter the Hall of Fame.',
+  bdg:'Badges', dealerNext:'Next to deal', skip:'Skip ⏭', dealerSkip:'Dealer skipped',
+  dutyT:"Jester's duties", dutyNote:'Funny tasks for last place. One per line.', dutyReset:'Use the default list', dutySaved:'Duties saved', dutyLbl:n=>`${n}'s duty:`,
+  disp:'Screen and sound', wake:'☀️ Keep screen on', sound:'🔊 Sound effects', tvmode:'📺 Start TV mode', tvRecord:'🃏 Record a game', tvExit:'✕ Exit TV', backTv:'📺 Back to TV',
+  wakeOn:'☀️ Screen will stay on', wakeFail:'This browser can’t keep the screen on', fsFail:'Full screen isn’t allowed here. Try from your GitHub link.',
+  avType:'Type', avHair:'Hair', avHC:'Hair colour', avSkin:'Skin tone', avX:'Extras', avTitle:n=>`${n}'s look`,
+  man:'Man', woman:'Woman', glasses:'Glasses', beard:'Beard', moustache:'Moustache',
+  hair:{short:'Short',spiky:'Spiky',curly:'Short curly',long:'Long',longcurly:'Long curly',ponytail:'Ponytail',bun:'Bun',afro:'Afro',sides:'Balding',bald:'Bald'},
+  badges:{hat:['🎩','Hat Trick','3 wins in a row'],fire:['🔥','On Fire','5 wins in a row'],comeback:['💪','Comeback Kid','Won after losing 5 in a row'],
+    nomercy:['💀','No Mercy Survivor','Won a game of No Mercy'],explorer:['🧭','Explorer','Won at 4 different versions'],master:['🎓','Uno Master','Won at all 7 versions'],
+    w10:['⭐','10 Wins','Reached 10 wins'],w50:['🌟','50 Wins','Reached 50 wins'],w100:['🏅','100 Wins','Reached 100 wins'],champ:['🏆','Champion','Won a month'],jest:['🃏','Jester Survivor','Escaped last place']},
+  duties:["Makes the snacks 🍿","Shuffles and deals the next game","Must say “UNO!” with a funny accent next game","Brings everyone a drink 🥤",
+    "Must call the winner “Your Majesty” until the next game 👑","Cleans up the cards after the game","Sings a little victory song for the winner 🎤",
+    "Can only talk in a whisper next game 🤫","Gives the winner a compliment every turn","Wears something silly on their head next game 🧢"],
+  talk:{
+    jestStreak:(n,k)=>`<b>${n}</b> has been the jester for ${k} games in a row. A true professional. 🃏`,
+    reign:(n,k)=>`<b>${n}</b> has held the throne for ${k} games. Long live the king… or queen! 👑`,
+    lead:(n,d)=>`<b>${n}</b> leads by ${d}. Someone do something!`,
+    hot:(n,k)=>`<b>${n}</b> has won ${k} in a row. Somebody stop them! 🔥`,
+    cold:(n,k)=>`<b>${n}</b> hasn't won in ${k} games. Thoughts and prayers. 🙏`,
+    owns:(a,b,x,y)=>`<b>${a}</b> owns ${b}: ${x}–${y} head to head. 😏`,
+    best:(n,v)=>`Nobody beats <b>${n}</b> at ${v}. Choose your next version wisely.`,
+    close:(a,b)=>`<b>${a}</b> and <b>${b}</b> are neck and neck. Tonight decides it!`,
+    fresh:'A new game, a new chance to escape jester duty. 🃏'
+  }
  },
  fr:{
   sub:'Tableau des scores Uno en famille', q1:'1. Quel Uno ?', q2:'2. Qui a joué ?', q3:'3. Qui a gagné ? 👑',
@@ -289,20 +457,48 @@ const TX = {
   saveFail:'⚠️ Impossible d\'enregistrer sur ce téléphone',
   played:(p,pc)=>`${p} jouées · ${pc} %`, noPlayers:'Aucun joueur pour l\'instant.', start:'Début', game:'Partie',
   tipGame:(i,v,w)=>`Partie ${i} · ${v} · gagnée par ${w}`,
-  tGames:'Parties jouées', tFav:'Version la plus jouée', tStreak:'Plus longue série', tTop:m=>`Meilleur en ${m}`, winsN:n=>`${n} victoires`,
+  tGames:'Parties jouées', tFav:'Version la plus jouée', tStreak:'Plus longue série', tTop:m=>`Meilleur en ${m}`, winsN:n=>`${n} victoire${n>1?'s':''}`,
   hPlayer:'Joueur', hWins:'Victoires', hPlayed:'Jouées', hPct:'% victoires', hCur:'Série actuelle', hBest:'Meilleure série', hMonth:m=>`Victoires en ${m}`, hBestV:'Meilleure version',
   hVersion:'Version', hGames:'Parties', hPWins:n=>`Victoires ${n}`, hMatch:'Duel', hTogether:'Parties ensemble', hResult:'Résultat',
   tied:(a,b)=>`Égalité <span style="white-space:nowrap">${a}–${b}</span>`, leads:(n,a,b)=>`${n} mène <span style="white-space:nowrap">${a}–${b}</span>`, playFirst:'Jouez quelques parties d\'abord !',
   noGames:'Aucune partie encore. À vous de jouer ! 🃏', won:'a gagné', vs:'contre',
   delT:'Supprimer cette partie ?', delX:'Les scores seront recalculés sans elle.', del:'Supprimer', deleted:'Partie supprimée',
-  playing:'Joue', sitting:'En pause (caché de la page Jouer)', rename:'Renommer', hide:'Cacher', back:'Ramener',
+  playing:'Joue', sitting:'En pause (caché de la page Jouer)', rename:'Renommer', hide:'Cacher', back:'Ramener', look:'🎨 Look',
   renameT:n=>`Renommer ${n}`, save:'Enregistrer', keep2:'Garde au moins 2 joueurs', taken:'Ce nom est déjà pris', joined:n=>`${n} se joint à la partie !`,
   copied:'Sauvegarde copiée 📋 Colle-la dans une note ou un courriel à toi-même', yourB:'Ta sauvegarde',
   yourBX:'Copie tout ce texte et garde-le en lieu sûr, comme dans une note ou un courriel à toi-même.', done:'Terminé',
   restT:'Restaurer une sauvegarde', restX:'Colle le texte de ta sauvegarde ci-dessous. Il remplace ce qui est sur ce téléphone.', restore:'Restaurer',
   restored:n=>`Sauvegarde restaurée : ${n} parties`, notB:'Ce texte n\'est pas une sauvegarde Uno Royalty',
   eraseT:'Tout effacer ?', eraseX:'Toutes les parties et tous les joueurs seront supprimés. C\'est définitif. Copie une sauvegarde avant, au cas où.',
-  eraseB:'Tout effacer', fresh:'Nouveau départ !'
+  eraseB:'Tout effacer', fresh:'Nouveau départ !',
+  allTime:'👑 Depuis le début', thisMonth:m=>`📅 ${m}`, jester:'Le Bouffon', jesters:'Les Bouffons', noMonth:'Aucune partie ce mois-ci. Le trône est à prendre !',
+  podEmpty:'Jouez une partie pour remplir le podium !',
+  ctl:'Historique de la couronne', ctlnote:'Qui portait la couronne après chaque partie.', tlTie:'Couronne partagée', reign:(n,k)=>`Plus long règne : ${n}, ${k} parties de suite`,
+  fame:'Temple de la renommée', famenote:'Le champion de chaque mois.', fameNow:'En tête ce mois-ci', fameNone:'Terminez un mois de parties pour entrer au Temple de la renommée.',
+  bdg:'Badges', dealerNext:'Prochain à brasser', skip:'Passer ⏭', dealerSkip:'Brasseur passé',
+  dutyT:'Gages du bouffon', dutyNote:'Des gages rigolos pour la dernière place. Un par ligne.', dutyReset:'Utiliser la liste par défaut', dutySaved:'Gages enregistrés', dutyLbl:n=>`Gage de ${n} :`,
+  disp:'Écran et son', wake:'☀️ Garder l\'écran allumé', sound:'🔊 Effets sonores', tvmode:'📺 Lancer le mode télé', tvRecord:'🃏 Ajouter une partie', tvExit:'✕ Quitter la télé', backTv:'📺 Retour à la télé',
+  wakeOn:'☀️ L\'écran restera allumé', wakeFail:'Ce navigateur ne peut pas garder l\'écran allumé', fsFail:'Le plein écran n\'est pas permis ici. Essaie avec ton lien GitHub.',
+  avType:'Type', avHair:'Cheveux', avHC:'Couleur des cheveux', avSkin:'Teint', avX:'Extras', avTitle:n=>`Le look de ${n}`,
+  man:'Homme', woman:'Femme', glasses:'Lunettes', beard:'Barbe', moustache:'Moustache',
+  hair:{short:'Courts',spiky:'En pics',curly:'Courts bouclés',long:'Longs',longcurly:'Longs bouclés',ponytail:'Queue de cheval',bun:'Chignon',afro:'Afro',sides:'Dégarni',bald:'Chauve'},
+  badges:{hat:['🎩','Tour du chapeau','3 victoires de suite'],fire:['🔥','En feu','5 victoires de suite'],comeback:['💪','Le grand retour','A gagné après 5 défaites de suite'],
+    nomercy:['💀','Survivant No Mercy','A gagné une partie de No Mercy'],explorer:['🧭','Explorateur','A gagné à 4 versions différentes'],master:['🎓','Maître du Uno','A gagné aux 7 versions'],
+    w10:['⭐','10 victoires','A atteint 10 victoires'],w50:['🌟','50 victoires','A atteint 50 victoires'],w100:['🏅','100 victoires','A atteint 100 victoires'],champ:['🏆','Champion','A gagné un mois'],jest:['🃏','Évadé du bouffon','A quitté la dernière place']},
+  duties:["Prépare les grignotines 🍿","Brasse et distribue la prochaine partie","Doit dire « UNO ! » avec un drôle d'accent à la prochaine partie","Sert un verre à tout le monde 🥤",
+    "Doit appeler le gagnant « Votre Majesté » jusqu'à la prochaine partie 👑","Range les cartes après la partie","Chante une petite chanson de victoire au gagnant 🎤",
+    "Ne peut parler qu'en chuchotant à la prochaine partie 🤫","Fait un compliment au gagnant à chaque tour","Porte un truc ridicule sur la tête à la prochaine partie 🧢"],
+  talk:{
+    jestStreak:(n,k)=>`<b>${n}</b> est le bouffon depuis ${k} parties. Un vrai professionnel. 🃏`,
+    reign:(n,k)=>`<b>${n}</b> règne sur le trône depuis ${k} parties. Vive le roi… ou la reine ! 👑`,
+    lead:(n,d)=>`<b>${n}</b> mène par ${d}. Quelqu'un, faites quelque chose !`,
+    hot:(n,k)=>`<b>${n}</b> a gagné ${k} parties de suite. Arrêtez cette personne ! 🔥`,
+    cold:(n,k)=>`<b>${n}</b> n'a pas gagné depuis ${k} parties. Nos pensées l'accompagnent. 🙏`,
+    owns:(a,b,x,y)=>`<b>${a}</b> domine ${b} : ${x}–${y} en face à face. 😏`,
+    best:(n,v)=>`Personne ne bat <b>${n}</b> à ${v}. Choisissez bien votre prochaine version.`,
+    close:(a,b)=>`<b>${a}</b> et <b>${b}</b> sont au coude à coude. Ce soir, tout se décide !`,
+    fresh:'Nouvelle partie, nouvelle chance d\'échapper au rôle de bouffon. 🃏'
+  }
  }
 };
 let lang;
@@ -310,33 +506,40 @@ try{ lang = localStorage.getItem(LKEY); }catch(e){}
 if(lang!=='en' && lang!=='fr') lang = (navigator.language||'en').toLowerCase().startsWith('fr') ? 'fr' : 'en';
 const T = () => TX[lang];
 const loc = () => lang==='fr' ? 'fr-CA' : 'en-CA';
-const monthName = () => new Date().toLocaleString(loc(),{month:'long'});
-function applyLang(){
-  document.documentElement.lang = lang;
-  document.querySelectorAll('[data-i]').forEach(el=>{ const v=T()[el.dataset.i]; if(typeof v==='string') el.textContent=v; });
-  document.querySelectorAll('[data-ph]').forEach(el=>el.placeholder=T()[el.dataset.ph]);
-  document.getElementById('langBtn').textContent = lang==='fr' ? 'EN' : 'FR';
-  document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on', b.dataset.lang===lang));
-}
-function setLang(l){ lang=l; try{localStorage.setItem(LKEY,l)}catch(e){} applyLang(); renderAll(); }
-document.getElementById('langBtn').onclick = ()=>setLang(lang==='fr'?'en':'fr');
-document.getElementById('langChips').onclick = e=>{ const b=e.target.closest('[data-lang]'); if(b) setLang(b.dataset.lang); };
+const monthName = (d=new Date()) => d.toLocaleString(loc(),{month:'long'});
+const monthYear = (y,m) => { const s=new Date(y,m,1).toLocaleString(loc(),{month:'long',year:'numeric'}); return s.charAt(0).toUpperCase()+s.slice(1); };
+const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
 
 function uid(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36)}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const hash = n => { n = (n ^ 61) ^ (n >>> 16); n = n + (n << 3); n = n ^ (n >>> 4); n = Math.imul(n, 0x27d4eb2d); return (n ^ (n >>> 15)) >>> 0; };
 
+/* ---------- DATA ---------- */
+const defAv = () => ({g:'m',h:'short',hc:1,s:1,gl:0,bd:0,ms:0});
 function defaultData(){
   return {players:[
-    {id:'p1',name:'Eros',active:true,color:0},
-    {id:'p2',name:'Dudu',active:true,color:1},
-    {id:'p3',name:'Nena',active:true,color:2}
-  ], games:[]};
+    {id:'p1',name:'Eros',active:true,color:0,av:defAv()},
+    {id:'p2',name:'Dudu',active:true,color:1,av:defAv()},
+    {id:'p3',name:'Nena',active:true,color:2,av:defAv()}
+  ], games:[], cfg:{}};
 }
 let data;
+function fix(d){
+  if(!d || !Array.isArray(d.players) || !Array.isArray(d.games)) return defaultData();
+  d.players.forEach(p=>{ if(!p.av) p.av=defAv(); });
+  if(!d.cfg) d.cfg={};
+  const c=d.cfg;
+  if(c.sound===undefined) c.sound=false;
+  if(c.wake===undefined) c.wake=false;
+  if(c.mode!=='month') c.mode='all';
+  if(typeof c.dealer!=='number') c.dealer=0;
+  if(typeof c.talkRoll!=='number') c.talkRoll=0;
+  if(typeof c.dutyRoll!=='number') c.dutyRoll=0;
+  return d;
+}
 function load(){
-  try{ const raw = localStorage.getItem(KEY); data = raw ? JSON.parse(raw) : defaultData(); }
+  try{ const raw = localStorage.getItem(KEY); data = fix(raw ? JSON.parse(raw) : null); }
   catch(e){ data = defaultData(); }
-  if(!data.players || !data.games) data = defaultData();
 }
 function save(){
   try{ localStorage.setItem(KEY, JSON.stringify(data)); }
@@ -347,19 +550,65 @@ const V = id => VERSIONS.find(v=>v.id===id) || {name:id,c:'#555'};
 const pname = id => P(id) ? esc(P(id).name) : '?';
 const pcolor = p => SERIES[p.color % SERIES.length];
 
+/* ---------- AVATARS ---------- */
+function curls(cx,cy,r,a0,a1,n,cr,col){
+  let s=''; for(let i=0;i<n;i++){ const a=(a0+(a1-a0)*i/(n-1))*Math.PI/180; s+=`<circle cx="${(cx+r*Math.cos(a)).toFixed(1)}" cy="${(cy+r*Math.sin(a)).toFixed(1)}" r="${cr}" fill="${col}"/>`; } return s;
+}
+function avatar(p, hat){
+  const a = p.av || defAv(); const hc = HAIRC[a.hc]||HAIRC[1]; const sk = SKIN[a.s]||SKIN[1]; const shirt = pcolor(p);
+  let back='', front='';
+  switch(a.h){
+    case 'short': front=`<path d="M28 54 Q27 30 50 29 Q73 30 72 54 Q67 40 50 39 Q33 40 28 54Z" fill="${hc}"/>`; break;
+    case 'spiky': front=`<path d="M28 52 L29 34 L36 40 L39 26 L46 36 L50 22 L54 36 L61 26 L64 40 L71 34 L72 52 Q62 40 50 40 Q38 40 28 52Z" fill="${hc}"/>`; break;
+    case 'curly': front=curls(50,55,22,190,350,9,7.5,hc); break;
+    case 'long': back=`<path d="M25 56 Q24 27 50 27 Q76 27 75 56 L78 100 Q50 108 22 100Z" fill="${hc}"/>`;
+                 front=`<path d="M28 54 Q28 30 50 29 Q72 30 72 54 Q64 37 50 37 Q36 37 28 54Z" fill="${hc}"/>`; break;
+    case 'longcurly':
+      back=curls(50,52,26,160,380,14,9,hc);
+      for(let y=60;y<=104;y+=10){ back+=`<circle cx="${24-(y-60)/10}" cy="${y}" r="9" fill="${hc}"/><circle cx="${76+(y-60)/10}" cy="${y}" r="9" fill="${hc}"/>`; }
+      front=curls(50,53,21,195,345,8,7,hc); break;
+    case 'ponytail': back=`<ellipse cx="77" cy="58" rx="8" ry="17" fill="${hc}" transform="rotate(-18 77 58)"/><circle cx="72" cy="40" r="6" fill="${hc}"/>`;
+                     front=`<path d="M28 54 Q27 30 50 29 Q73 30 72 54 Q66 39 50 38 Q34 39 28 54Z" fill="${hc}"/>`; break;
+    case 'bun': back=`<circle cx="50" cy="25" r="11" fill="${hc}"/>`;
+                front=`<path d="M28 54 Q27 31 50 30 Q73 31 72 54 Q66 39 50 38 Q34 39 28 54Z" fill="${hc}"/>`; break;
+    case 'afro': back=`<circle cx="50" cy="48" r="33" fill="${hc}"/>`; front=curls(50,52,22,200,340,7,6,hc); break;
+    case 'sides': front=`<path d="M27 50 Q27 60 30 64 L33 64 Q31 56 32 48Z M73 50 Q73 60 70 64 L67 64 Q69 56 68 48Z" fill="${hc}"/><ellipse cx="44" cy="38" rx="7" ry="3" fill="#fff" opacity=".35" transform="rotate(-20 44 38)"/>`; break;
+    case 'bald': front=`<ellipse cx="44" cy="38" rx="7" ry="3" fill="#fff" opacity=".35" transform="rotate(-20 44 38)"/>`; break;
+  }
+  const woman = a.g==='f';
+  const body = woman
+    ? `<path d="M20 130 Q22 94 50 90 Q78 94 80 130Z" fill="${shirt}"/><path d="M41 90 Q50 101 59 90Z" fill="${sk}"/>`
+    : `<path d="M16 130 Q18 92 50 89 Q82 92 84 130Z" fill="${shirt}"/><path d="M43 90 L50 98 L57 90Z" fill="${sk}"/>`;
+  const eyes = `<circle cx="42" cy="56" r="2.8" fill="#222"/><circle cx="58" cy="56" r="2.8" fill="#222"/>` +
+    (woman ? `<path d="M38.5 52.5 L37 50.5 M40.5 51.5 L40 49.5 M61.5 52.5 L63 50.5 M59.5 51.5 L60 49.5" stroke="#222" stroke-width="1.3" stroke-linecap="round"/>` : '');
+  const mouth = woman ? `<path d="M44 66 Q50 71 56 66 Q50 68 44 66Z" fill="#d9536f" stroke="#b23a55" stroke-width="1"/>`
+                      : `<path d="M44 66 Q50 71 56 66" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  const cheeks = `<circle cx="36" cy="63" r="3.5" fill="#ff6b6b" opacity=".25"/><circle cx="64" cy="63" r="3.5" fill="#ff6b6b" opacity=".25"/>`;
+  const beard = a.bd ? `<path d="M29 57 Q30 84 50 86 Q70 84 71 57 Q67 74 50 75 Q33 74 29 57Z" fill="${hc}"/>` : '';
+  const must = a.ms ? `<path d="M40 64 Q45 59 50 62 Q55 59 60 64 Q55 63 50 65 Q45 63 40 64Z" fill="${hc}"/>` : '';
+  const glasses = a.gl ? `<g fill="none" stroke="#222" stroke-width="2"><circle cx="42" cy="56" r="6.5"/><circle cx="58" cy="56" r="6.5"/><path d="M48.5 56 L51.5 56 M35.5 55 L29 53 M64.5 55 L71 53"/></g>` : '';
+  let top='';
+  if(hat==='crown') top=`<path d="M32 33 L33 13 L42 23 L50 8 L58 23 L67 13 L68 33Z" fill="#ffca28" stroke="#b8860b" stroke-width="1.5"/><circle cx="50" cy="26" r="3" fill="#e53935"/><circle cx="40" cy="28" r="2" fill="#1e88e5"/><circle cx="60" cy="28" r="2" fill="#43a047"/>`;
+  if(hat==='jester') top=`<path d="M30 34 Q14 28 8 8 Q24 14 42 30Z" fill="#e53935"/><path d="M40 31 Q43 8 50 2 Q57 8 60 31Z" fill="#43a047"/><path d="M58 30 Q76 14 92 8 Q86 28 70 34Z" fill="#1e88e5"/><rect x="27" y="29" width="46" height="8" rx="4" fill="#fbc02d"/><circle cx="8" cy="8" r="4" fill="#ffd54f"/><circle cx="50" cy="3" r="4" fill="#ffd54f"/><circle cx="92" cy="8" r="4" fill="#ffd54f"/>`;
+  const HS='stroke="rgba(255,255,255,.28)" stroke-width="1.2"';
+  return `<svg viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(p.name)}"><g ${HS}>${back}</g>${body}<rect x="44" y="76" width="12" height="14" fill="${sk}"/><circle cx="28" cy="58" r="5" fill="${sk}"/><circle cx="72" cy="58" r="5" fill="${sk}"/><circle cx="50" cy="55" r="22" fill="${sk}"/>${beard}${cheeks}${eyes}${mouth}${must}${glasses}<g ${HS}>${front}</g>${top}</svg>`;
+}
+const CHAIR = `<svg class="chair" viewBox="0 0 100 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M10 120 L10 26 Q10 6 30 6 L36 0 L44 8 L50 0 L56 8 L64 0 L70 6 Q90 6 90 26 L90 120Z" fill="#ffb300"/><path d="M17 120 L17 28 Q17 13 32 13 L68 13 Q83 13 83 28 L83 120Z" fill="#b71c1c"/><path d="M4 106 L96 106 L96 118 L4 118Z" fill="#ffb300"/><circle cx="50" cy="5" r="3" fill="#e53935"/><circle cx="36" cy="3" r="2" fill="#1e88e5"/><circle cx="64" cy="3" r="2" fill="#43a047"/></svg>`;
+
 /* ---------- STATS ---------- */
 function computeStats(){
   const games = [...data.games].sort((a,b)=>a.t-b.t);
   const now = new Date(); const ym = now.getFullYear()+'-'+now.getMonth();
   const st = {};
-  data.players.forEach(p=>st[p.id]={wins:0,played:0,cur:0,best:0,month:0,byV:{},playedV:{}});
+  data.players.forEach(p=>st[p.id]={wins:0,played:0,cur:0,best:0,month:0,mPlayed:0,byV:{},playedV:{},loseRun:0,comeback:false,sinceWin:0});
   games.forEach(g=>{
     const d = new Date(g.t); const gym = d.getFullYear()+'-'+d.getMonth();
     g.players.forEach(pid=>{
       const s = st[pid]; if(!s) return;
-      s.played++; s.playedV[g.v]=(s.playedV[g.v]||0)+1;
-      if(pid===g.w){ s.wins++; s.cur++; s.best=Math.max(s.best,s.cur); s.byV[g.v]=(s.byV[g.v]||0)+1; if(gym===ym) s.month++; }
-      else s.cur=0;
+      s.played++; s.playedV[g.v]=(s.playedV[g.v]||0)+1; if(gym===ym) s.mPlayed++;
+      if(pid===g.w){ s.wins++; s.cur++; s.best=Math.max(s.best,s.cur); s.byV[g.v]=(s.byV[g.v]||0)+1; if(gym===ym) s.month++;
+        if(s.loseRun>=5) s.comeback=true; s.loseRun=0; s.sinceWin=0; }
+      else { s.cur=0; s.loseRun++; s.sinceWin++; }
     });
   });
   data.players.forEach(p=>{
@@ -368,29 +617,134 @@ function computeStats(){
     let bv=null,bw=0; for(const v in s.byV){ if(s.byV[v]>bw){bw=s.byV[v];bv=v} }
     s.bestV = bv; s.bestVw = bw;
   });
-  return {games, st};
+  const S = {games, st};
+  S.hist = history(games);
+  S.fame = fameList(games);
+  return S;
 }
-function ranking(st){
+function ranking(st, mode='all'){
+  const k = mode==='month' ? 'month' : 'wins';
   return data.players.filter(p=>p.active || st[p.id].played>0)
-    .sort((a,b)=> st[b.id].wins-st[a.id].wins || st[b.id].pct-st[a.id].pct || a.name.localeCompare(b.name));
+    .sort((a,b)=> st[b.id][k]-st[a.id][k] || st[b.id].pct-st[a.id].pct || a.name.localeCompare(b.name));
+}
+// groups for podium: top tied group, middle, bottom tied group (active players only)
+function groups(st, mode){
+  const k = mode==='month' ? 'month' : 'wins';
+  const ps = data.players.filter(p=>p.active);
+  if(!ps.length) return null;
+  const vals = ps.map(p=>st[p.id][k]);
+  const max = Math.max(...vals), min = Math.min(...vals);
+  if(max===0) return null;
+  const top = ps.filter(p=>st[p.id][k]===max);
+  if(max===min) return {top, mid:[], bot:[], k};
+  const bot = ps.filter(p=>st[p.id][k]===min);
+  const mid = ps.filter(p=>st[p.id][k]<max && st[p.id][k]>min).sort((a,b)=>st[b.id][k]-st[a.id][k]);
+  return {top, mid, bot, k};
+}
+// standings after each game (all-time, active players)
+function history(games){
+  const w = {}; data.players.forEach(p=>w[p.id]=0);
+  const act = data.players.filter(p=>p.active).map(p=>p.id);
+  const out = [];
+  games.forEach(g=>{
+    if(w[g.w]!==undefined) w[g.w]++;
+    const vals = act.map(id=>w[id]);
+    const max = Math.max(0,...vals), min = vals.length?Math.min(...vals):0;
+    out.push({lead: max>0 ? act.filter(id=>w[id]===max) : [], jest: max>min ? act.filter(id=>w[id]===min) : []});
+  });
+  return out;
+}
+const sameSet = (a,b) => a.length===b.length && a.every(x=>b.includes(x));
+function runOf(hist, key){
+  if(!hist.length) return {ids:[],n:0};
+  const last = hist[hist.length-1][key]; if(!last.length) return {ids:[],n:0};
+  let n=0; for(let i=hist.length-1;i>=0 && sameSet(hist[i][key],last);i--) n++;
+  return {ids:last,n};
+}
+function fameList(games){
+  const byM = {};
+  games.forEach(g=>{ const d=new Date(g.t); const k=d.getFullYear()*12+d.getMonth(); (byM[k]=byM[k]||{}); byM[k][g.w]=(byM[k][g.w]||0)+1; });
+  const now = new Date(); const cur = now.getFullYear()*12+now.getMonth();
+  return Object.keys(byM).map(Number).sort((a,b)=>b-a).map(k=>{
+    const m = byM[k]; const max = Math.max(...Object.values(m));
+    return {k, y:Math.floor(k/12), m:k%12, current:k===cur, champs:Object.keys(m).filter(id=>m[id]===max), wins:max};
+  });
+}
+function badgesFor(pid, S){
+  const s=S.st[pid]; const verWins = Object.keys(s.byV).length;
+  const champ = S.fame.some(f=>!f.current && f.champs.includes(pid));
+  let wasJ=false, escaped=false;
+  S.hist.forEach(h=>{ const j=h.jest.includes(pid); if(j) wasJ=true; else if(wasJ) escaped=true; });
+  return {hat:s.best>=3, fire:s.best>=5, comeback:s.comeback, nomercy:!!s.byV.nomercy, explorer:verWins>=4, master:verWins>=7,
+    w10:s.wins>=10, w50:s.wins>=50, w100:s.wins>=100, champ, jest:escaped};
 }
 
-/* ---------- THRONE ---------- */
+/* ---------- THRONE BANNER ---------- */
 function renderThrone(S){
   const el = document.getElementById('throne'); const t=T();
-  const r = ranking(S.st);
-  if(!S.games.length || !r.length || S.st[r[0].id].wins===0){
+  const g = groups(S.st,'all');
+  if(!g){
     el.innerHTML = `<span class="crown">👑</span><div class="label">${t.royalty}</div><div class="who">${t.empty}</div><div class="detail">${t.emptyD}</div>`;
     return;
   }
-  const top = S.st[r[0].id].wins;
-  const kings = r.filter(p=>S.st[p.id].wins===top);
-  const second = r.find(p=>S.st[p.id].wins<top);
-  const lead = second ? top - S.st[second.id].wins : top;
-  const names = kings.map(k=>esc(k.name)).join(' & ');
-  const detail = kings.length>1 ? t.share(top) : t.lead(top,lead);
-  el.innerHTML = `<span class="crown">👑</span><div class="label">${kings.length>1?t.coroyalty:t.royalty}</div><div class="who">${names}</div><div class="detail">${detail}</div>`;
+  const top = S.st[g.top[0].id].wins;
+  const others = data.players.filter(p=>p.active && S.st[p.id].wins<top).map(p=>S.st[p.id].wins);
+  const lead = others.length ? top - Math.max(...others) : top;
+  const names = g.top.map(k=>esc(k.name)).join(' & ');
+  const detail = g.top.length>1 ? t.share(top) : t.lead(top,lead);
+  el.innerHTML = `<div class="avs">${g.top.map(p=>avatar(p,'crown')).join('')}</div><div class="label">${g.top.length>1?t.coroyalty:t.royalty}</div><div class="who">${names}</div><div class="detail">${detail}</div>`;
 }
+
+/* ---------- PODIUM ---------- */
+function podiumHTML(S){
+  const t=T(); const mode=data.cfg.mode; const g=groups(S.st,mode);
+  if(!g) return `<p class="muted" style="text-align:center;padding:20px 0">${mode==='month'?t.noMonth:t.podEmpty}</p>`;
+  const wins = p => t.winsN(S.st[p.id][g.k]);
+  const names = arr => arr.map(p=>esc(p.name)).join(' & ');
+  const col = (cls, arr, hat, title, stepTxt) => `<div class="pcol ${cls}">
+      ${cls==='top' ? `<div class="throneart">${CHAIR}<div class="pavs">${arr.map(p=>avatar(p,hat)).join('')}</div></div>` : `<div class="pavs">${arr.map(p=>avatar(p,hat)).join('')}</div>`}
+      <div class="ptitle">${title}</div><div class="pname">${names(arr)}</div><div class="pwins">${wins(arr[0])}</div>
+      <div class="pstep">${stepTxt}</div></div>`;
+  let h='';
+  if(g.mid.length) h += `<div class="pcol mid" style="flex:${Math.min(g.mid.length,3)}"><div class="pavs">${g.mid.map(p=>avatar(p,null)).join('')}</div><div class="ptitle">&nbsp;</div><div class="pname">${names(g.mid)}</div><div class="pwins">${g.mid.length===1?wins(g.mid[0]):''}</div><div class="pstep">2</div></div>`;
+  h += col('top', g.top, 'crown', g.top.length>1?t.coroyalty:t.royalty, '1');
+  if(g.bot.length) h += col('bot', g.bot, 'jester', g.bot.length>1?t.jesters:t.jester, '🃏');
+  return `<div class="podium">${h}</div>`;
+}
+
+/* ---------- TRASH TALK + DUTY + DEALER ---------- */
+function talkLines(S){
+  const t=T().talk; const L=[]; const st=S.st;
+  const act = data.players.filter(p=>p.active);
+  const jr = runOf(S.hist,'jest'); if(jr.n>=2) L.push(t.jestStreak(jr.ids.map(pname).join(' & '), jr.n));
+  const kr = runOf(S.hist,'lead'); if(kr.n>=3 && kr.ids.length===1) L.push(t.reign(pname(kr.ids[0]), kr.n));
+  const g = groups(st,'all');
+  if(g && g.top.length===1){ const sec = act.filter(p=>!g.top.includes(p)).map(p=>st[p.id].wins); if(sec.length){ const d=st[g.top[0].id].wins-Math.max(...sec); if(d>=3) L.push(t.lead(esc(g.top[0].name),d)); if(d===1){ const r=act.find(p=>st[p.id].wins===Math.max(...sec)); L.push(t.close(esc(g.top[0].name),esc(r.name))); } } }
+  act.forEach(p=>{ const s=st[p.id]; if(s.cur>=3) L.push(t.hot(esc(p.name),s.cur)); if(s.sinceWin>=5) L.push(t.cold(esc(p.name),s.sinceWin)); if(s.bestVw>=3) L.push(t.best(esc(p.name),V(s.bestV).name)); });
+  for(let i=0;i<act.length;i++) for(let j=0;j<act.length;j++){ if(i===j) continue; const a=act[i],b=act[j]; let x=0,y=0;
+    S.games.forEach(gm=>{ if(gm.players.includes(a.id)&&gm.players.includes(b.id)){ if(gm.w===a.id)x++; if(gm.w===b.id)y++; } });
+    if(x>=4 && x>=y*2) L.push(t.owns(esc(a.name),esc(b.name),x,y)); }
+  if(!L.length) L.push(t.fresh);
+  return L;
+}
+function talkHTML(S){ const L=talkLines(S); const line=L[hash(S.games.length*7+data.cfg.talkRoll)%L.length];
+  return `<div>💬 ${line}</div><button class="reroll" data-roll="talk" aria-label="Another line">🎲</button>`; }
+function duties(){ return (data.cfg.duties && data.cfg.duties.length) ? data.cfg.duties : T().duties; }
+function dutyHTML(S){
+  const g = groups(S.st,'all'); if(!g || !g.bot.length) return '';
+  const d = duties(); const txt = d[hash(S.games.length*13+data.cfg.dutyRoll+3)%d.length];
+  return `<div>🃏 <b>${T().dutyLbl(g.bot.map(p=>esc(p.name)).join(' & '))}</b> ${esc(txt)}</div><button class="reroll" data-roll="duty" aria-label="Another duty">🎲</button>`;
+}
+function dealerP(){ const act=data.players.filter(p=>p.active); if(!act.length) return null; return act[((data.cfg.dealer%act.length)+act.length)%act.length]; }
+function dealerHTML(){ const p=dealerP(); if(!p) return ''; const t=T();
+  return `${avatar(p,null)}<div>${t.dealerNext}<br><b>${esc(p.name)}</b></div><button class="chip sm" data-skip="1">${t.skip}</button>`; }
+document.addEventListener('click', e=>{
+  const r=e.target.closest('[data-roll]'); if(r){ if(r.dataset.roll==='talk') data.cfg.talkRoll++; else data.cfg.dutyRoll++; save(); renderAll(); return; }
+  const s=e.target.closest('[data-skip]'); if(s){ data.cfg.dealer++; save(); renderAll(); toast(T().dealerSkip); return; }
+  const m=e.target.closest('[data-mode]'); if(m){ data.cfg.mode=m.dataset.mode; save(); renderAll(); }
+});
+function modeChipsHTML(){ const t=T(); const mo=data.cfg.mode;
+  return `<button class="chip sm ${mo==='all'?'on':''}" style="--chipc:#8d6e00" data-mode="all">${t.allTime}</button><button class="chip sm ${mo==='month'?'on':''}" style="--chipc:#8d6e00" data-mode="month">${t.thisMonth(cap(monthName()))}</button>`; }
 
 /* ---------- PLAY ---------- */
 let sel = {v:null, players:null, w:null};
@@ -400,17 +754,18 @@ function renderPlay(){
   if(!sel.players) sel.players = new Set(active.map(p=>p.id));
   [...sel.players].forEach(id=>{ if(!P(id)||!P(id).active) sel.players.delete(id) });
   if(sel.w && !sel.players.has(sel.w)) sel.w=null;
-
+  document.getElementById('dealerCard').innerHTML = dealerHTML();
   document.getElementById('versionChips').innerHTML = VERSIONS.map(v=>
     `<button class="chip ${sel.v===v.id?'on':''}" style="--chipc:${v.c}" data-v="${v.id}">${v.name}</button>`).join('');
   document.getElementById('playerChips').innerHTML = active.map(p=>
     `<button class="chip ${sel.players.has(p.id)?'on':''}" style="--chipc:${pcolor(p)}" data-pl="${p.id}">${esc(p.name)}</button>`).join('');
   document.getElementById('winnerCards').innerHTML = active.map((p,i)=>
-    `<div class="ucard ${CARD_BG[i%4]} ${sel.w===p.id?'sel':''} ${sel.players.has(p.id)?'':'off'}" data-w="${p.id}"><span>${esc(p.name)}</span></div>`).join('');
+    `<div class="ucard ${CARD_BG[i%4]} ${sel.w===p.id?'sel':''} ${sel.players.has(p.id)?'':'off'}" data-w="${p.id}" role="button" tabindex="0">${avatar(p,null)}<span>${esc(p.name)}</span></div>`).join('');
   const ok = sel.v && sel.w && sel.players.size>=2;
   const btn = document.getElementById('saveBtn');
   btn.disabled = !ok;
   btn.textContent = !sel.v ? t.pickV : sel.players.size<2 ? t.need2 : !sel.w ? t.pickW : t.saveFor(P(sel.w).name);
+  document.getElementById('backTvBtn').style.display = document.body.classList.contains('tv') ? 'block' : 'none';
 }
 document.getElementById('versionChips').onclick = e=>{ const b=e.target.closest('[data-v]'); if(!b)return; sel.v=b.dataset.v; renderPlay(); };
 document.getElementById('playerChips').onclick = e=>{ const b=e.target.closest('[data-pl]'); if(!b)return;
@@ -418,35 +773,49 @@ document.getElementById('playerChips').onclick = e=>{ const b=e.target.closest('
 document.getElementById('winnerCards').onclick = e=>{ const b=e.target.closest('[data-w]'); if(!b)return; sel.w=b.dataset.w; renderPlay(); };
 document.getElementById('saveBtn').onclick = ()=>{
   const t=T();
-  const before = computeStats(); const r0 = ranking(before.st);
-  const oldTop = r0.length && before.st[r0[0].id].wins>0 ? r0.filter(p=>before.st[p.id].wins===before.st[r0[0].id].wins).map(p=>p.id) : [];
+  const g0 = groups(computeStats().st,'all');
   data.games.push({id:uid(), t:Date.now(), v:sel.v, players:[...sel.players], w:sel.w});
+  data.cfg.dealer++;
   save();
-  const after = computeStats(); const r1 = ranking(after.st);
-  const newTop = r1.filter(p=>after.st[p.id].wins===after.st[r1[0].id].wins).map(p=>p.id);
+  const S1 = computeStats(); const g1 = groups(S1.st,'all');
   const name = P(sel.w).name;
-  let msg = t.wins(name);
-  if(newTop.length===1 && newTop[0]===sel.w && !(oldTop.length===1 && oldTop[0]===sel.w)) msg = t.crown(name);
-  else if(after.st[sel.w].cur>=3) msg = t.streak(name, after.st[sel.w].cur);
-  toast(msg); confetti();
+  const oldTop = g0 ? g0.top.map(p=>p.id) : []; const newTop = g1 ? g1.top.map(p=>p.id) : [];
+  const oldBot = g0 ? g0.bot.map(p=>p.id) : []; const newBot = g1 ? g1.bot.map(p=>p.id) : [];
+  let msg = t.wins(name), snd='win';
+  if(newTop.length===1 && newTop[0]===sel.w && !(oldTop.length===1 && oldTop[0]===sel.w)){ msg = t.crown(name); snd='fanfare'; }
+  else if(S1.st[sel.w].cur>=3) msg = t.streak(name, S1.st[sel.w].cur);
+  if(snd==='win' && newBot.length && !sameSet(oldBot,newBot)) snd='trombone';
+  toast(msg); confetti(); sfx(snd);
   sel.w = null;
+  if(document.body.classList.contains('tvplay')) setTimeout(()=>{ document.body.classList.remove('tvplay'); renderAll(); }, 1400);
   renderAll();
 };
 
 /* ---------- SCORES ---------- */
 let lineChart, barChart;
 function legendHTML(players){ return players.map(p=>`<span><i style="background:${pcolor(p)}"></i>${esc(p.name)}</span>`).join(''); }
+function lbHTML(S){
+  const t=T(); const mode=data.cfg.mode; const k = mode==='month'?'month':'wins';
+  const r = ranking(S.st, mode); const top = r.length ? S.st[r[0].id][k] : 0;
+  const g = groups(S.st, mode); const bot = g ? g.bot.map(p=>p.id) : [];
+  return r.length ? r.map((p,i)=>{
+    const s=S.st[p.id]; const v=s[k];
+    const medal = (v===top && top>0) ? '👑' : bot.includes(p.id) ? '🃏' : (i+1);
+    const hat = (v===top && top>0) ? 'crown' : bot.includes(p.id) ? 'jester' : null;
+    const small = mode==='month' ? t.played(s.mPlayed, s.mPlayed?Math.round(s.month/s.mPlayed*100):0) : t.played(s.played,s.pct);
+    return `<div class="lbrow"><div class="rank">${medal}</div>${avatar(p,hat)}
+      <div class="lbname">${esc(p.name)}</div><div><div class="lbwins">${v}</div><div class="lbsmall">${small}</div></div></div>`;
+  }).join('') : `<p class="muted">${t.noPlayers}</p>`;
+}
 function renderScores(S){
   const t=T();
-  const r = ranking(S.st);
-  const top = r.length ? S.st[r[0].id].wins : 0;
-  document.getElementById('leaderboard').innerHTML = r.length ? r.map((p,i)=>{
-    const s=S.st[p.id];
-    const medal = (s.wins===top && top>0) ? '👑' : (i+1);
-    return `<div class="lbrow"><div class="rank">${medal}</div><div class="dot" style="background:${pcolor(p)}"></div>
-      <div class="lbname">${esc(p.name)}</div><div><div class="lbwins">${s.wins}</div><div class="lbsmall">${t.played(s.played,s.pct)}</div></div></div>`;
-  }).join('') : `<p class="muted">${t.noPlayers}</p>`;
+  document.querySelectorAll('.modeChips').forEach(el=>el.innerHTML=modeChipsHTML());
+  document.getElementById('podium').innerHTML = podiumHTML(S);
+  document.getElementById('talk').innerHTML = talkHTML(S);
+  const d = dutyHTML(S); const de=document.getElementById('duty'); de.innerHTML=d; de.style.display=d?'flex':'none';
+  document.getElementById('leaderboard').innerHTML = lbHTML(S);
 
+  const r = ranking(S.st,'all');
   document.getElementById('lineLegend').innerHTML = legendHTML(r);
   const labels = [t.start, ...S.games.map((g,i)=>t.game+' '+(i+1))];
   const datasets = r.map(p=>{
@@ -455,8 +824,22 @@ function renderScores(S){
     return {label:p.name, data:arr, borderColor:pcolor(p), backgroundColor:pcolor(p), borderWidth:2, pointRadius:0, pointHoverRadius:5, tension:.15};
   });
   if(lineChart) lineChart.destroy();
-  if(window.Chart){
-    lineChart = new Chart(document.getElementById('lineChart'), {type:'line', data:{labels,datasets}, options:chartOpts(true, S)});
+  if(window.Chart) lineChart = new Chart(document.getElementById('lineChart'), {type:'line', data:{labels,datasets}, options:chartOpts(true, S)});
+
+  // crown timeline
+  const tl = document.getElementById('timeline');
+  if(!S.games.length){ tl.innerHTML = `<p class="muted">${t.playFirst}</p>`; }
+  else {
+    const segs = S.hist.map((h,i)=>{ const tip = t.game+' '+(i+1)+': ';
+      if(!h.lead.length) return `<i title="${tip}–"></i>`;
+      if(h.lead.length>1) return `<i class="tie" title="${tip}${esc(t.tlTie)}"></i>`;
+      const p=P(h.lead[0]); return `<i style="background:${pcolor(p)}" title="${tip}${esc(p.name)}"></i>`; }).join('');
+    let best={id:null,n:0}, cur={id:null,n:0};
+    S.hist.forEach(h=>{ const id = h.lead.length===1?h.lead[0]:null; if(id && id===cur.id) cur.n++; else cur={id,n:id?1:0}; if(cur.n>best.n) best={...cur}; });
+    const leg = data.players.filter(p=>S.hist.some(h=>h.lead.length===1&&h.lead[0]===p.id));
+    tl.innerHTML = `<div class="legend">${legendHTML(leg)}<span><i style="background:repeating-linear-gradient(45deg,#555 0 3px,#333 3px 6px)"></i>${t.tlTie}</span></div>
+      <div class="timeline">${segs}</div><div class="tlx"><span>${t.game} 1</span><span>${t.game} ${S.games.length}</span></div>
+      ${best.id?`<p class="muted" style="margin-bottom:0">👑 ${t.reign(pname(best.id),best.n)}</p>`:''}`;
   }
 }
 function chartOpts(isLine, S){
@@ -487,8 +870,24 @@ function renderStats(S){
     <div class="tile"><div class="v">${streakP?streak:'–'}</div><div class="k">${t.tStreak}${streakP?` · ${esc(streakP.name)}`:''}</div></div>
     <div class="tile"><div class="v">${monthP?esc(monthP.name):'–'}</div><div class="k">${t.tTop(mn)}${monthP?` (${t.winsN(mw)})`:''}</div></div>`;
 
+  // hall of fame
+  const fl = S.fame;
+  document.getElementById('fameList').innerHTML = fl.length ? fl.map(f=>{
+    const ps = f.champs.map(P).filter(Boolean);
+    return `<div class="fame">${ps.map(p=>avatar(p,f.current?null:'crown')).join('')}<div class="info"><b>${ps.map(p=>esc(p.name)).join(' & ')}</b>
+      <small>${f.current?`${t.fameNow} · `:''}${monthYear(f.y,f.m)} · ${t.winsN(f.wins)}</small></div>${f.current?'':'🏆'}</div>`;
+  }).join('') + (fl.every(f=>f.current)?`<p class="muted">${t.fameNone}</p>`:'') : `<p class="muted">${t.fameNone}</p>`;
+
+  // badges
+  const B = t.badges;
+  document.getElementById('badgeList').innerHTML = data.players.filter(p=>p.active||S.st[p.id].played).map(p=>{
+    const got = badgesFor(p.id,S); const n = Object.values(got).filter(Boolean).length;
+    const chips = Object.keys(B).sort((a,b)=>(got[b]?1:0)-(got[a]?1:0)).map(k=>`<span class="badge ${got[k]?'':'lock'}" title="${esc(B[k][2])}">${got[k]?B[k][0]:'🔒'} ${B[k][1]}</span>`).join('');
+    return `<div class="bplayer">${avatar(p,null)}<div style="flex:1"><b>${esc(p.name)}</b> <span class="muted">${n}/${Object.keys(B).length}</span><div class="badges">${chips}</div></div></div>`;
+  }).join('');
+
   document.getElementById('playerTable').innerHTML = `<tr><th>${t.hPlayer}</th><th class="num">${t.hWins}</th><th class="num">${t.hPlayed}</th><th class="num">${t.hPct}</th><th class="num">${t.hCur}</th><th class="num">${t.hBest}</th><th class="num">${t.hMonth(mn)}</th><th>${t.hBestV}</th></tr>` +
-    r.map(p=>{const s=S.st[p.id]; return `<tr><td><span class="dot" style="display:inline-block;background:${pcolor(p)};margin-right:6px;width:10px;height:10px"></span>${esc(p.name)}</td>
+    r.map(p=>{const s=S.st[p.id]; return `<tr><td><span style="display:inline-block;border-radius:50%;background:${pcolor(p)};margin-right:6px;width:10px;height:10px"></span>${esc(p.name)}</td>
       <td class="num">${s.wins}</td><td class="num">${s.played}</td><td class="num">${s.pct}%</td><td class="num">${s.cur}</td><td class="num">${s.best}</td><td class="num">${s.month}</td>
       <td>${s.bestV?esc(V(s.bestV).name)+` (${s.bestVw})`:'–'}</td></tr>`}).join('');
 
@@ -543,13 +942,18 @@ document.getElementById('history').onclick = e=>{
 function renderSettings(){
   const t=T();
   document.getElementById('playerList').innerHTML = data.players.map(p=>`
-    <div class="hrow"><div class="dot" style="background:${pcolor(p)}"></div>
+    <div class="hrow">${avatar(p,null)}
       <div class="info"><b>${esc(p.name)}</b><small>${p.active?t.playing:t.sitting}</small></div>
-      <button class="chip" data-ren="${p.id}">${t.rename}</button>
-      <button class="chip ${p.active?'':'on'}" style="--chipc:#555" data-tog="${p.id}">${p.active?t.hide:t.back}</button></div>`).join('');
+      <button class="chip sm" data-av="${p.id}">${t.look}</button>
+      <button class="chip sm" data-ren="${p.id}">${t.rename}</button>
+      <button class="chip sm ${p.active?'':'on'}" style="--chipc:#555" data-tog="${p.id}">${p.active?t.hide:t.back}</button></div>`).join('');
+  document.getElementById('wakeTog').classList.toggle('on', !!data.cfg.wake);
+  document.getElementById('soundTog').classList.toggle('on', !!data.cfg.sound);
+  const ta=document.getElementById('dutyText'); if(document.activeElement!==ta) ta.value = duties().join('\n');
 }
 document.getElementById('playerList').onclick = e=>{
-  const t=T(); const r=e.target.closest('[data-ren]'), tg=e.target.closest('[data-tog]');
+  const t=T(); const r=e.target.closest('[data-ren]'), tg=e.target.closest('[data-tog]'), av=e.target.closest('[data-av]');
+  if(av){ openAv(av.dataset.av); return; }
   if(r){ const p=P(r.dataset.ren); ask({title:t.renameT(p.name),ok:t.save,input:p.name}).then(n=>{ if(n&&n.trim()){ p.name=n.trim().slice(0,20); save(); renderAll(); } }); }
   if(tg){ const p=P(tg.dataset.tog);
     if(p.active && data.players.filter(x=>x.active).length<=2){ toast(t.keep2); return; }
@@ -560,9 +964,16 @@ document.getElementById('addBtn').onclick = ()=>{
   if(!n) return;
   if(data.players.some(p=>p.name.toLowerCase()===n.toLowerCase())){ toast(t.taken); return; }
   const used = new Set(data.players.map(p=>p.color)); let c=0; while(used.has(c) && c<SERIES.length-1) c++;
-  const p={id:uid(),name:n,active:true,color:c}; data.players.push(p); if(sel.players) sel.players.add(p.id);
-  inp.value=''; save(); renderAll(); toast(t.joined(n));
+  const p={id:uid(),name:n,active:true,color:c,av:defAv()}; data.players.push(p); if(sel.players) sel.players.add(p.id);
+  inp.value=''; save(); renderAll(); toast(t.joined(n)); openAv(p.id);
 };
+document.getElementById('dutySave').onclick = ()=>{
+  const lines = document.getElementById('dutyText').value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,50);
+  data.cfg.duties = lines.length ? lines : null; save(); renderAll(); toast(T().dutySaved);
+};
+document.getElementById('dutyReset').onclick = ()=>{ data.cfg.duties=null; save(); document.getElementById('dutyText').value=T().duties.join('\n'); renderAll(); };
+document.getElementById('soundTog').onclick = ()=>{ data.cfg.sound=!data.cfg.sound; save(); renderAll(); if(data.cfg.sound) sfx('win'); };
+document.getElementById('wakeTog').onclick = ()=>{ data.cfg.wake=!data.cfg.wake; save(); if(data.cfg.wake) wakeOn(true); else wakeOff(); renderAll(); };
 document.getElementById('exportBtn').onclick = async ()=>{
   const t=T(); const txt=JSON.stringify(data);
   try{ await navigator.clipboard.writeText(txt); toast(t.copied); }
@@ -573,15 +984,93 @@ document.getElementById('importBtn').onclick = ()=>{
   ask({title:t.restT,text:t.restX,area:'',ok:t.restore,danger:true}).then(x=>{
     if(!x) return;
     try{ const d=JSON.parse(x); if(!Array.isArray(d.players)||!Array.isArray(d.games)) throw 0;
-      data=d; sel={v:null,players:null,w:null}; save(); renderAll(); toast(t.restored(d.games.length)); }
+      data=fix(d); sel={v:null,players:null,w:null}; save(); renderAll(); toast(t.restored(d.games.length)); }
     catch(_){ toast(t.notB); }
   });
 };
 document.getElementById('resetBtn').onclick = ()=>{
   const t=T();
   ask({title:t.eraseT,text:t.eraseX,ok:t.eraseB,danger:true}).then(y=>{
-    if(y){ data=defaultData(); sel={v:null,players:null,w:null}; save(); renderAll(); toast(t.fresh); } });
+    if(y){ data=defaultData(); fix(data); sel={v:null,players:null,w:null}; save(); renderAll(); toast(t.fresh); } });
 };
+
+/* ---------- AVATAR EDITOR ---------- */
+let avEdit=null;
+function openAv(id){ const p=P(id); avEdit={id, av:{...p.av}}; document.getElementById('avModal').classList.add('on'); drawAv(); }
+function drawAv(){
+  const t=T(); const p=P(avEdit.id); const a=avEdit.av; const tmp={...p,av:a};
+  document.getElementById('avTitle').textContent = t.avTitle(p.name);
+  document.getElementById('avPreview').innerHTML = avatar(tmp,null);
+  document.getElementById('avG').innerHTML = [['m',t.man],['f',t.woman]].map(([k,l])=>`<button class="chip sm ${a.g===k?'on':''}" style="--chipc:#1e88e5" data-g="${k}">${l}</button>`).join('');
+  document.getElementById('avH').innerHTML = HAIRS.map(k=>`<button class="chip sm ${a.h===k?'on':''}" style="--chipc:#1e88e5" data-h="${k}">${t.hair[k]}</button>`).join('');
+  document.getElementById('avHC').innerHTML = HAIRC.map((c,i)=>`<button class="${a.hc===i?'on':''}" style="background:${c}" data-hc="${i}" aria-label="Hair colour ${i+1}"></button>`).join('');
+  document.getElementById('avS').innerHTML = SKIN.map((c,i)=>`<button class="${a.s===i?'on':''}" style="background:${c}" data-s="${i}" aria-label="Skin tone ${i+1}"></button>`).join('');
+  document.getElementById('avXs').innerHTML = [['gl',t.glasses],['bd',t.beard],['ms',t.moustache]].map(([k,l])=>`<button class="chip sm ${a[k]?'on':''}" style="--chipc:#1e88e5" data-x="${k}">${l}</button>`).join('');
+}
+document.getElementById('avModal').onclick = e=>{
+  if(!avEdit) return; const a=avEdit.av; const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.g) a.g=b.dataset.g; else if(b.dataset.h) a.h=b.dataset.h; else if(b.dataset.hc!==undefined) a.hc=+b.dataset.hc;
+  else if(b.dataset.s!==undefined) a.s=+b.dataset.s; else if(b.dataset.x) a[b.dataset.x]=a[b.dataset.x]?0:1;
+  else if(b.id==='avSave'){ P(avEdit.id).av=a; save(); avEdit=null; document.getElementById('avModal').classList.remove('on'); renderAll(); return; }
+  else if(b.id==='avCancel'){ avEdit=null; document.getElementById('avModal').classList.remove('on'); return; }
+  drawAv();
+};
+
+/* ---------- SCREEN: WAKE LOCK + TV ---------- */
+let wl=null;
+async function wakeOn(say){
+  if(!('wakeLock' in navigator)){ if(say) toast(T().wakeFail); return; }
+  try{ if(!wl){ wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release',()=>{wl=null}); } if(say) toast(T().wakeOn); }
+  catch(e){ if(say) toast(T().wakeFail); }
+}
+function wakeOff(){ if(wl){ wl.release().catch(()=>{}); wl=null; } }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && (data.cfg.wake || document.body.classList.contains('tv'))) wakeOn(false); });
+async function tvOn(){
+  document.body.classList.add('tv'); document.body.classList.remove('tvplay');
+  try{ if(!document.fullscreenElement && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen({navigationUI:'hide'}); }
+  catch(e){ toast(T().fsFail); }
+  try{ if(screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); }catch(e){}
+  wakeOn(false); renderAll();
+}
+function tvOff(){
+  document.body.classList.remove('tv','tvplay');
+  try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
+  try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(e){}
+  if(!data.cfg.wake) wakeOff();
+  renderAll();
+}
+document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement && document.body.classList.contains('tv') && !document.body.classList.contains('tvplay')){} });
+document.getElementById('tvBtn').onclick = tvOn;
+document.getElementById('tvBtn2').onclick = tvOn;
+document.getElementById('tvExit').onclick = tvOff;
+document.getElementById('tvPlay').onclick = ()=>{ document.body.classList.add('tvplay'); showPage('play'); };
+document.getElementById('backTvBtn').onclick = ()=>{ document.body.classList.remove('tvplay'); renderAll(); };
+function renderTV(S){
+  document.querySelectorAll('.modeChips').forEach(el=>el.innerHTML=modeChipsHTML());
+  const pod = podiumHTML(S); document.getElementById('tvPodium').outerHTML;
+  const host = document.getElementById('tvPodium'); host.innerHTML = pod.startsWith('<div class="podium">') ? pod.slice(20,-6) : pod;
+  document.getElementById('tvTalk').innerHTML = talkHTML(S);
+  const d=dutyHTML(S); const de=document.getElementById('tvDuty'); de.innerHTML=d; de.style.display=d?'flex':'none';
+  document.getElementById('tvDealer').innerHTML = dealerHTML();
+  document.getElementById('tvLb').innerHTML = lbHTML(S);
+}
+
+/* ---------- SOUND (made by the page, no files) ---------- */
+let actx=null;
+function sfx(kind){
+  if(!data.cfg.sound) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const now = actx.currentTime;
+    const note = (f,st,du,type='triangle',vol=.18,slide=0)=>{ const o=actx.createOscillator(), g=actx.createGain(); o.type=type; o.frequency.setValueAtTime(f,now+st);
+      if(slide) o.frequency.linearRampToValueAtTime(f*slide,now+st+du);
+      g.gain.setValueAtTime(0,now+st); g.gain.linearRampToValueAtTime(vol,now+st+.02); g.gain.exponentialRampToValueAtTime(.001,now+st+du);
+      o.connect(g); g.connect(actx.destination); o.start(now+st); o.stop(now+st+du+.05); };
+    if(kind==='fanfare'){ [[523,0,.18],[659,.16,.18],[784,.32,.18],[1047,.5,.6]].forEach(([f,s,d])=>{ note(f,s,d,'square',.08); note(f,s,d,'triangle',.15); }); }
+    else if(kind==='trombone'){ [[392,0,.4],[370,.42,.4],[349,.84,.4],[330,1.26,1.1]].forEach(([f,s,d],i)=>note(f,s,d,'sawtooth',.09,i===3?.94:1)); }
+    else { note(784,0,.12); note(1047,.1,.3); }
+  }catch(e){}
+}
 
 /* ---------- UI helpers ---------- */
 function ask({title,text='',ok,danger=false,input=null,area=null,noCancel=false}){
@@ -602,28 +1091,43 @@ function ask({title,text='',ok,danger=false,input=null,area=null,noCancel=false}
 let toastT;
 function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2600); }
 function confetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const cols=['#e53935','#fbc02d','#43a047','#1e88e5','#ffd54f'];
   for(let i=0;i<60;i++){ const c=document.createElement('div'); c.className='conf';
     c.style.left=Math.random()*100+'vw'; c.style.background=cols[i%cols.length];
     c.style.animationDuration=(1.6+Math.random()*1.6)+'s'; c.style.animationDelay=(Math.random()*.4)+'s';
     document.body.appendChild(c); setTimeout(()=>c.remove(),3800); }
 }
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i]').forEach(el=>{ const v=T()[el.dataset.i]; if(typeof v==='string') el.textContent=v; });
+  document.querySelectorAll('[data-ph]').forEach(el=>el.placeholder=T()[el.dataset.ph]);
+  document.getElementById('langBtn').textContent = lang==='fr' ? 'EN' : 'FR';
+  document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on', b.dataset.lang===lang));
+}
+function setLang(l){ lang=l; try{localStorage.setItem(LKEY,l)}catch(e){} applyLang(); renderAll(); }
+document.getElementById('langBtn').onclick = ()=>setLang(lang==='fr'?'en':'fr');
+document.getElementById('langChips').onclick = e=>{ const b=e.target.closest('[data-lang]'); if(b) setLang(b.dataset.lang); };
 let page='play';
-document.querySelector('nav').onclick = e=>{
-  const b=e.target.closest('[data-p]'); if(!b) return; page=b.dataset.p;
-  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
-  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id==='p-'+page));
+function showPage(p){
+  page=p;
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.p===p));
+  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id==='p-'+p));
   renderAll(); window.scrollTo({top:0,behavior:'smooth'});
-};
+}
+document.querySelector('nav').onclick = e=>{ const b=e.target.closest('[data-p]'); if(b) showPage(b.dataset.p); };
 function renderAll(){
   const S = computeStats();
   renderThrone(S); renderPlay();
+  if(document.body.classList.contains('tv')) renderTV(S);
   if(page==='scores') renderScores(S);
   if(page==='stats') renderStats(S);
   if(page==='history') renderHistory(S);
   if(page==='settings') renderSettings();
 }
 load(); applyLang(); renderAll();
+if(data.cfg.wake) wakeOn(false);
+}
 </script>
 </body>
 </html>
