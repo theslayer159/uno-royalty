@@ -138,7 +138,11 @@
   @keyframes twinkle{0%,100%{opacity:.2;transform:scale(.5)}50%{opacity:1;transform:scale(1.2)}}
 
   /* podium */
-  .podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:8px 0 4px}
+  .podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:8px 0 4px;position:relative;padding:18px 8px 0;border-radius:16px;overflow:hidden;isolation:isolate}
+  .castle{position:absolute;inset:0;z-index:-1;pointer-events:none}
+  .castle svg{width:100%;height:100%;display:block}
+  .pname,.pwins,.pinfo{text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.6)}
+  .pwins,.pinfo{color:#d7d3e8}
   .pcol{display:flex;flex-direction:column;align-items:center;text-align:center;flex:1;animation:rise .6s cubic-bezier(.2,.9,.3,1.3) both}
   .pcol.top{flex:1.5;animation-delay:.25s;position:relative}
   .pcol.top::before{content:"";position:absolute;left:-15%;right:-15%;top:-10%;height:70%;background:radial-gradient(ellipse at 50% 40%,rgba(255,213,79,.28),transparent 65%);pointer-events:none}
@@ -314,11 +318,14 @@
   #tv .tvhead .title{font-size:4.6vh;flex:0 0 auto}
   #tv .tvmode{flex:1 1 auto;justify-content:flex-end}
   #tv .tvhead button{font-size:2.2vh;min-height:5vh}
-  #tv .podium{flex:1;align-items:flex-end;margin:0}
-  #tv .pavs svg{max-width:19vh}
-  #tv .top .pavs svg{max-width:25vh}
+  #tv .podium{flex:1 1 0;min-height:0;align-items:flex-end;margin:0;padding-top:2vh}
+  #tv .tvl{overflow:hidden}
+  #tv .bluerow{flex:none;height:19vh;align-items:flex-end;margin-top:1vh}
+  #tv .bubble{max-height:17.5vh;overflow:hidden;margin-bottom:.8vh}
+  #tv .pavs svg{max-width:calc(19vh * var(--pz,1))}
+  #tv .top .pavs svg{max-width:calc(25vh * var(--pz,1))}
   #tv .pname{font-size:3.2vh} #tv .ptitle{font-size:1.7vh} #tv .pwins,#tv .pinfo{font-size:1.8vh}
-  #tv .st1{height:15vh;font-size:5vh} #tv .st2{height:10vh;font-size:4vh} #tv .st3{height:7.5vh;font-size:3.4vh} #tv .st4{height:6vh} #tv .stj{height:4vh;font-size:2.4vh}
+  #tv .st1{height:calc(15vh * var(--pz,1));font-size:5vh} #tv .st2{height:calc(10vh * var(--pz,1));font-size:4vh} #tv .st3{height:calc(7.5vh * var(--pz,1));font-size:3.4vh} #tv .st4{height:calc(6vh * var(--pz,1))} #tv .stj{height:calc(4vh * var(--pz,1));font-size:2.4vh}
   #tv .talk{font-size:2.3vh;margin-top:1.5vh}
   #tv .lbrow{padding:.4vh 1vw} #tv .lbrow svg{width:6vh} #tv .lbname{font-size:2.6vh} #tv .lbname small{font-size:1.5vh} #tv .lbwins{font-size:3.2vh} #tv .rank{font-size:2.8vh} #tv .lbsmall{font-size:1.6vh}
   #tv h2{font-size:2.6vh;margin:0 0 1vh}
@@ -1274,6 +1281,39 @@ function renderThrone(S){
   setHTML(el, `<div class="avs">${G.top.map(id=>avatar(P(id),'king',kingLvl(S,id))).join('')}</div><div class="label">${label}</div><div class="who">${names}</div><div class="detail">${detail}</div>`);
 }
 
+
+/* ---------- CASTLE THRONE ROOM (background behind the podium) ---------- */
+function castleSVG(){
+  const th=curTheme();
+  const stones = [...Array(9)].map((_,r)=>[...Array(11)].map((_,c)=>`<rect x="${c*40-(r%2?20:0)}" y="${r*22}" width="38" height="20" rx="2"/>`).join('')).join('');
+  const win = x => `<g transform="translate(${x} 34)"><path d="M0 96 L0 30 Q0 0 26 0 Q52 0 52 30 L52 96Z" fill="#6b5b8c"/><path d="M5 92 L5 31 Q5 6 26 6 Q47 6 47 31 L47 92Z" fill="#14204a"/>
+    <circle cx="35" cy="26" r="7" fill="#fff8d6" opacity=".9"/><circle cx="38" cy="24" r="6" fill="#14204a"/>
+    ${[[12,22],[20,48],[38,60],[14,72],[30,38]].map(([a,b],i)=>`<circle cx="${a}" cy="${b}" r="1.1" fill="#fff"><animate attributeName="opacity" values=".2;1;.2" dur="${1.6+i*.5}s" repeatCount="indefinite"/></circle>`).join('')}
+    <path d="M26 6 L26 92 M5 50 L47 50" stroke="#6b5b8c" stroke-width="3"/></g>`;
+  const banner = (x,c) => `<g transform="translate(${x} 0)"><rect x="0" y="0" width="30" height="62" fill="${c}"/><path d="M0 62 L15 74 L30 62Z" fill="${c}"/><ellipse cx="15" cy="32" rx="9" ry="14" fill="#fff" opacity=".9" transform="rotate(-25 15 32)"/><rect x="-3" y="-3" width="36" height="5" rx="2" fill="#c9a227"/></g>`;
+  const torch = x => `<g transform="translate(${x} 120)"><rect x="-3" y="0" width="6" height="18" fill="#5d4037"/><path d="M-7 0 L7 0 L4 -5 L-4 -5Z" fill="#8d6e63"/>
+    <path d="M0 -26 Q9 -12 4 -5 L-4 -5 Q-9 -12 0 -26Z" fill="#ff9800"><animateTransform attributeName="transform" type="scale" values="1 1;1.08 .92;.95 1.08;1 1" dur=".7s" repeatCount="indefinite"/></path>
+    <path d="M0 -19 Q5 -10 2 -6 L-2 -6 Q-5 -10 0 -19Z" fill="#ffeb3b"/><circle cx="0" cy="-12" r="22" fill="#ffb74d" opacity=".12"><animate attributeName="opacity" values=".08;.18;.08" dur="1.1s" repeatCount="indefinite"/></circle></g>`;
+  const garland = th==='christmas' ? `<path d="M0 6 Q50 26 100 8 Q150 26 200 8 Q250 26 300 8 Q350 26 400 6" stroke="#1b5e20" stroke-width="7" fill="none" stroke-linecap="round"/>`+
+    [...Array(16)].map((_,i)=>{ const x=i*25+12, y=10+Math.abs(Math.sin((x%100)/100*Math.PI))*12; return `<circle cx="${x}" cy="${y.toFixed(1)}" r="3.2" fill="${['#e53935','#fbc02d','#43a047','#1e88e5'][i%4]}"><animate attributeName="opacity" values="1;.35;1" dur="${1+(i%3)*.4}s" repeatCount="indefinite"/></circle>`; }).join('') : '';
+  return `<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="260" fill="#2a2342"/>
+  <g fill="#332b52" stroke="#231d38" stroke-width="1.5">${stones}</g>
+  ${win(18)}${win(330)}
+  <path d="M120 0 L120 190 Q160 160 200 186 Q240 160 280 190 L280 0Z" fill="#7b1424" opacity=".55"/>
+  <path d="M112 0 Q134 70 118 196 L138 196 Q150 80 140 0Z M288 0 Q266 70 282 196 L262 196 Q250 80 260 0Z" fill="#b71c1c"/>
+  <path d="M112 0 L288 0 L288 14 Q200 34 112 14Z" fill="#8e0000"/><path d="M112 14 Q200 34 288 14" stroke="#c9a227" stroke-width="3" fill="none"/>
+  ${banner(78,'#e53935')}${banner(292,'#1e88e5')}${banner(168,'#fbc02d')}${banner(202,'#43a047')}
+  ${torch(100)}${torch(300)}
+  ${garland}
+  <path d="M0 196 L400 196 L400 260 L0 260Z" fill="#3b3050"/>
+  <g stroke="#2a2342" stroke-width="1.5">${[...Array(9)].map((_,i)=>`<path d="M${i*50} 196 L${i*50-60+i*15} 260"/>`).join('')}<path d="M0 220 L400 220 M0 242 L400 242"/></g>
+  <path d="M168 196 L232 196 L262 260 L138 260Z" fill="#b71c1c"/><path d="M168 196 L138 260 M232 196 L262 260" stroke="#c9a227" stroke-width="3"/>
+  <rect width="400" height="260" fill="url(#castleShade)"/>
+  <defs><linearGradient id="castleShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0b1e" stop-opacity=".35"/><stop offset=".6" stop-color="#0d0b1e" stop-opacity=".1"/><stop offset="1" stop-color="#0d0b1e" stop-opacity=".45"/></linearGradient></defs>
+  </svg>`;
+}
+
 /* ---------- PODIUM ---------- */
 function podiumHTML(S){
   const t=T(); const mode=data.cfg.mode; const G=modeGroups(S,mode);
@@ -1301,7 +1341,7 @@ function podiumHTML(S){
   if(R.length===1) h = kingCol();
   else if(R.length===2) h = kingCol() + jestCol(R[1]);
   else { h = midCol(R[1],2) + kingCol(); for(let i=2;i<R.length-1;i++) h += midCol(R[i], i+1); h += jestCol(R[R.length-1]); }
-  return `<div class="podium">${h}</div>` + rookiesHTML(G);
+  return `<div class="podium"><div class="castle">${castleSVG()}</div>${h}</div>` + rookiesHTML(G);
 }
 function rookiesHTML(G){ if(!G.rookies.length) return ''; const t=T();
   return `<div class="rookies">${t.rookies} ${G.rookies.map(id=>`${pname(id)} (${t.rookieG(Math.min(G.played[id]||0,5))})`).join(', ')}</div>`; }
@@ -1582,7 +1622,7 @@ function petBlue(el){
   sfx(blueMood(computeStats())==='grumpy' ? 'hiss' : 'purr');
 }
 document.addEventListener('click', e=>{ const c=e.target.closest('.bluerow .cat'); if(c) petBlue(c); });
-setInterval(()=>{ if(document.body.classList.contains('tv') && !petLine){ blueTick++; const S=computeStats(); setHTML(document.getElementById('tvBlue'), blueHTML(S,false)); } }, 25000);
+setInterval(()=>{ if(document.body.classList.contains('tv') && !petLine){ blueTick++; const S=computeStats(); setHTML(document.getElementById('tvBlue'), blueHTML(S,false)); fitBlue(); } }, 25000);
 
 /* ---------- PLAY ---------- */
 let sel = {v:null, players:null, w:null};
@@ -2192,7 +2232,7 @@ function renderTV(S){
   document.querySelectorAll('.modeChips').forEach(el=>setHTML(el,modeChipsHTML()));
   const pod = podiumHTML(S);
   setHTML(document.getElementById('tvPodium'), pod.startsWith('<div class="podium">') ? pod.replace('<div class="podium">','').replace(/<\/div>(<div class="rookies">.*)?$/s,(m,r)=>r||'') : pod);
-  setHTML(document.getElementById('tvBlue'), blueHTML(S,false));
+  setHTML(document.getElementById('tvBlue'), blueHTML(S,false)); fitBlue(); requestAnimationFrame(fitPodium); setTimeout(fitPodium,700);
   const lr=data.cfg.lastRecap, rb=document.getElementById('tvRecap');
   if(lr && data.games.some(g=>g.id===lr.id)){ rb.style.display='block'; setHTML(rb, `<small>${T().lastGame} · ${esc(V(lr.v).name)}</small><h3>${esc(lr.title)}</h3>${lr.lines.map(l=>`<p>${l}</p>`).join('')}`); }
   else rb.style.display='none';
@@ -2200,6 +2240,24 @@ function renderTV(S){
   { const h=prizeLineHTML(S,true), el=document.getElementById('tvPrize'); setHTML(el,h); el.style.display=h?'block':'none'; }
   setHTML(document.getElementById('tvLb'), lbHTML(S).split('<div class="lbrow">').slice(0,7).join('<div class="lbrow">'));
 }
+
+
+// TV: shrink Blue's speech bubble text until Blue fits fully on screen
+function fitBlue(){
+  if(!document.body.classList.contains('tv')) return;
+  const tvl=document.querySelector('#tv .tvl'), row=document.getElementById('tvBlue'), bub=row&&row.querySelector('.bubble'); if(!bub) return;
+  let fs=2.4; bub.style.fontSize=fs+'vh';
+  for(let i=0;i<16 && bub.scrollHeight>bub.clientHeight+1 && fs>1.4;i++){ fs-=.07; bub.style.fontSize=fs+'vh'; }
+}
+// TV: shrink the podium characters and steps until the whole podium fits above Blue
+function fitPodium(){
+  if(!document.body.classList.contains('tv')) return;
+  const pod=document.getElementById('tvPodium'); if(!pod) return;
+  let z=1; pod.style.setProperty('--pz',z);
+  const over=()=>{ const r=pod.getBoundingClientRect(); return [...pod.querySelectorAll('.pcol')].some(c=>{ const b=c.getBoundingClientRect(); return b.top<r.top-1 || b.bottom>r.bottom+1; }); };
+  for(let i=0;i<10 && over() && z>.5;i++){ z-=.05; pod.style.setProperty('--pz',z.toFixed(2)); }
+}
+addEventListener('resize', ()=>setTimeout(()=>{ fitPodium(); fitBlue(); },50));
 
 /* ---------- SOUND (made by the page, no files) ---------- */
 let actx=null, noiseBuf=null;
