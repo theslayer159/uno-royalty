@@ -151,7 +151,9 @@
   .pavs{display:flex;justify-content:center;align-items:flex-end;width:100%}
   .pavs svg{width:100%;max-width:86px}
   .top .pavs svg{max-width:104px}
-  .throneart{position:relative;width:100%;display:flex;justify-content:center}
+  .throneart{position:relative;width:auto;max-width:100%;display:inline-flex;justify-content:center;align-self:center}
+  .throneart .pavs{width:auto} .throneart .pavs svg{width:min(104px,26vw);max-width:none}
+  .pstep{max-width:240px}
   .throneart .chair{position:absolute;inset:4% 2% 0 2%;width:96%;height:96%;z-index:0}
   .throneart .pavs{position:relative;z-index:1;padding:10% 8% 2%}
   .pname{font-weight:900;font-style:italic;font-size:15px;margin-top:4px;line-height:1.15}
@@ -292,8 +294,9 @@
   body.tv3d #tvPodium{display:block;position:relative;padding-top:0;flex:1 1 0;min-height:0}
   #tvPodium .p3d{position:absolute;inset:1vh 0 0 0;border-radius:1.4vw;overflow:hidden;background:#1a1530}
   .p3lbl{position:absolute;left:0;right:0;bottom:0;height:16vh;pointer-events:none}
-  .p3col{position:absolute;bottom:.8vh;transform:translateX(-50%);text-align:center;white-space:nowrap;text-shadow:0 2px 6px #000,0 0 3px #000;line-height:1.15}
+  .p3col{position:absolute;bottom:.8vh;transform:translateX(-50%);text-align:center;white-space:normal;overflow-wrap:anywhere;text-shadow:0 2px 6px #000,0 0 3px #000;line-height:1.15}
   .p3col .ptitle{color:#ffd54f;font-weight:700} .p3col .pinfo{opacity:.85}
+  #tv .p3col .pname{font-size:2.9vh} #tv .p3col .ptitle{font-size:1.55vh} #tv .p3col .pwins,#tv .p3col .pinfo{font-size:1.6vh}
   #cut .floor{position:absolute;left:0;right:0;bottom:0;height:16%;background:repeating-linear-gradient(90deg,#e53935 0 25%,#fbc02d 25% 50%,#43a047 50% 75%,#1e88e5 75% 100%);box-shadow:0 -6px 0 rgba(255,255,255,.85)}
   #cut .spot{position:absolute;left:50%;top:-10%;width:90vw;height:120%;transform:translateX(-50%);background:radial-gradient(ellipse 45% 55% at 50% 60%,rgba(255,235,150,.18),transparent 70%)}
   #cut .stage{position:absolute;left:0;right:0;bottom:13%;height:70%}
@@ -313,7 +316,7 @@
   #tv{display:none}
   body.tv{padding:0;overflow:hidden}
   body.tv .wrap, body.tv nav{display:none}
-  body.tv #tv{display:grid;grid-template-columns:1.4fr 1fr;gap:2vw;height:100vh;padding:2.5vh 2.5vw;align-items:stretch}
+  body.tv #tv{display:grid;grid-template-columns:1.6fr 1fr;gap:2vw;height:100vh;padding:2.5vh 2.5vw;align-items:stretch}
   body.tv.tvplay #tv{display:none}
   body.tv.tvplay .wrap{display:block;height:100vh;overflow:auto;max-width:900px}
   body.tv.tvplay .wrap header, body.tv.tvplay .wrap #throne{display:none}
@@ -329,7 +332,7 @@
   #tv .bluerow{flex:none;height:19vh;align-items:flex-end;margin-top:1vh}
   #tv .bubble{max-height:17.5vh;overflow:hidden;margin-bottom:.8vh}
   #tv .pavs svg{max-width:calc(19vh * var(--pz,1))}
-  #tv .top .pavs svg{max-width:calc(25vh * var(--pz,1))}
+  #tv .top .pavs svg{max-width:calc(25vh * var(--pz,1))} #tv .throneart .pavs svg{width:calc(23vh * var(--pz,1))} #tv .pstep{max-width:36vh}
   #tv .pname{font-size:3.2vh} #tv .ptitle{font-size:1.7vh} #tv .pwins,#tv .pinfo{font-size:1.8vh}
   #tv .st1{height:calc(15vh * var(--pz,1));font-size:5vh} #tv .st2{height:calc(10vh * var(--pz,1));font-size:4vh} #tv .st3{height:calc(7.5vh * var(--pz,1));font-size:3.4vh} #tv .st4{height:calc(6vh * var(--pz,1))} #tv .stj{height:calc(4vh * var(--pz,1));font-size:2.4vh}
   #tv .talk{font-size:2.3vh;margin-top:1.5vh}
@@ -432,7 +435,6 @@
 
   <!-- PLAY -->
   <section class="page on" id="p-play">
-    <div class="card dealer" id="dealerCard"></div>
     <div class="card">
       <h2 data-i="q1">1. Which Uno?</h2>
       <div class="chips" id="versionChips"></div>
@@ -579,7 +581,6 @@
       <button class="chip" id="tvExit" data-i="tvExit">✕ Exit TV</button>
     </div>
     <div class="tvrecap" id="tvRecap" style="display:none"></div>
-    <div class="dealer" id="tvDealer"></div>
     <div class="prize" id="tvPrize"></div>
     <div><h2 data-i="lb">Leaderboard</h2><div class="lb" id="tvLb"></div></div>
   </div>
@@ -1644,7 +1645,7 @@ function renderPlay(){
   if(!sel.players) sel.players = new Set(active.map(p=>p.id));
   [...sel.players].forEach(id=>{ if(!P(id)||!P(id).active) sel.players.delete(id) });
   if(sel.w && !sel.players.has(sel.w)) sel.w=null;
-  setHTML(document.getElementById('dealerCard'), dealerHTML());
+
   setHTML(document.getElementById('versionChips'), VERSIONS.map(v=>
     `<button class="chip ${sel.v===v.id?'on':''}" style="--chipc:${v.c}" data-v="${v.id}">${v.name}</button>`).join(''));
   setHTML(document.getElementById('playerChips'), active.map(p=>
@@ -2259,7 +2260,7 @@ function renderTV(S){
   const lr=data.cfg.lastRecap, rb=document.getElementById('tvRecap');
   if(lr && data.games.some(g=>g.id===lr.id)){ rb.style.display='block'; setHTML(rb, `<small>${T().lastGame} · ${esc(V(lr.v).name)}</small><h3>${esc(lr.title)}</h3>${lr.lines.map(l=>`<p>${l}</p>`).join('')}`); }
   else rb.style.display='none';
-  setHTML(document.getElementById('tvDealer'), dealerHTML());
+
   { const h=prizeLineHTML(S,true), el=document.getElementById('tvPrize'); setHTML(el,h); el.style.display=h?'block':'none'; }
   setHTML(document.getElementById('tvLb'), lbHTML(S).split('<div class="lbrow">').slice(0,7).join('<div class="lbrow">'));
 }
@@ -2389,7 +2390,7 @@ const TV3 = (()=>{
   let THREE, renderer, failed=false, loading=null;
   let podScene, podCam, cutScene, cutCam, podRoom, cutRoom;
   let chars=[], cutChars=[], extras=[], cutExtras=[], throne=null, sig='', labelsEl=null, wrapEl=null;
-  let raf=0, mode='off', t0=performance.now(), cols=[], fit={w:6,cx:0};
+  let colX=[], colW=[], raf=0, mode='off', t0=performance.now(), cols=[], fit={w:6,cx:0};
   const glowTexF=()=>tex(128,128,(g,w)=>{ const r=g.createRadialGradient(64,64,0,64,64,64); r.addColorStop(0,'rgba(255,236,150,1)'); r.addColorStop(.4,'rgba(255,200,60,.45)'); r.addColorStop(1,'rgba(255,180,0,0)'); g.fillStyle=r; g.fillRect(0,0,w,w); });
   const sparkTexF=()=>tex(64,64,(g)=>{ g.fillStyle='#fff'; g.translate(32,32); g.beginPath(); for(let i=0;i<8;i++){ const a=i*Math.PI/4, r=i%2?6:30; g.lineTo(Math.cos(a)*r,Math.sin(a)*r); } g.fill(); });
   let glowTex, sparkTex;
@@ -2650,15 +2651,15 @@ const TV3 = (()=>{
     if(mode!=='cut' && renderer.domElement.parentNode!==wrapEl) wrapEl.insertBefore(renderer.domElement, labelsEl);
     const s=JSON.stringify([C.map(c=>[c.kind,c.rank,c.ids,c.lv]),C.flatMap(c=>c.ids.map(id=>{ const p=P(id); return [p.av,p.wear,p.color]; })),curTheme(),lang]);
     if(s!==sig){ sig=s; buildPodium(C); }
-    cols=C; labelsEl.innerHTML=C.map((c,i)=>`<div class="p3col" data-i="${i}">${c.title?`<div class="ptitle">${esc(c.title)}</div>`:''}<div class="pname">${c.name}</div><div class="pwins">${c.wins}</div>${c.info?`<div class="pinfo">${c.info}</div>`:''}</div>`).join('');
+    C.forEach((c,i)=>{ c.x=colX[i]; c.w=colW[i]; }); cols=C; labelsEl.innerHTML=C.map((c,i)=>`<div class="p3col" data-i="${i}">${c.title?`<div class="ptitle">${esc(c.title)}</div>`:''}<div class="pname">${c.name}</div><div class="pwins">${c.wins}</div>${c.info?`<div class="pinfo">${c.info}</div>`:''}</div>`).join('');
     start('pod'); return true;
   }
   function buildPodium(C){
     chars.forEach(c=>disposeGroup(c.root)); extras.forEach(disposeGroup); chars=[]; extras=[]; throne=null;
-    const gap=.35; let x=0; const xs=[];
+    const gap=.7; let x=0; const xs=[];
     C.forEach(c=>{ const w=Math.max(2.1, c.ids.length*1.75); xs.push([x+w/2,w]); x+=w+gap; });
-    const tot=x-gap; fit={w:tot, h:6.0};
-    C.forEach((c,ci)=>{ const [cx,w]=xs[ci]; const X=cx-tot/2; c.x=X;
+    const tot=x-gap; fit={w:tot, h:6.0}; colX=[]; colW=[];
+    C.forEach((c,ci)=>{ const [cx,w]=xs[ci]; const X=cx-tot/2; c.x=X; colX[ci]=X; colW[ci]=w;
       const blk=buildBlock(c.rank, w-.2, c.kind==='jest'?c.lv[0]:0); blk.position.set(X,0,.2); podScene.add(blk); extras.push(blk);
       if(c.kind==='king'){ throne=buildThrone(Math.max(...c.lv), c.ids.length); throne.position.set(X,0,-1.9); podScene.add(throne); extras.push(throne); }
       c.ids.forEach((id,i)=>{ const role=c.kind==='king'?'king':c.kind==='jest'?'jester':'mid';
@@ -2676,7 +2677,8 @@ const TV3 = (()=>{
   }
   function placeLabels(dist){
     if(!labelsEl) return; const W=wrapEl.clientWidth;
-    labelsEl.querySelectorAll('.p3col').forEach(d=>{ const c=cols[+d.dataset.i]; if(!c || c.x===undefined) return; const v=new THREE.Vector3(c.x,0,1.2).project(podCam); d.style.left=((v.x+1)/2*W)+'px'; });
+    labelsEl.querySelectorAll('.p3col').forEach(d=>{ const c=cols[+d.dataset.i]; if(!c || c.x===undefined) return; const a=new THREE.Vector3(c.x-c.w/2-.15,0,1.2).project(podCam), b=new THREE.Vector3(c.x+c.w/2+.15,0,1.2).project(podCam);
+      const l=(a.x+1)/2*W, r=(b.x+1)/2*W; d.style.left=((l+r)/2)+'px'; d.style.width=Math.max(60,r-l)+'px'; });
   }
 
   /* ---------- loop ---------- */
@@ -2788,7 +2790,7 @@ const TV3 = (()=>{
   return { load, ready, podium, stop, canCut, cut, endCut, failed:()=>failed, loaded:()=>!!THREE };
 })();
 
-const APP_VERSION='6.0';
+const APP_VERSION='6.1';
 document.getElementById('bgcards').innerHTML = Array.from({length:14},(_,i)=>{ const c=['#e53935','#fbc02d','#43a047','#1e88e5'][i%4];
   return `<i style="--c:${c};--s:${46+(i*37)%50}px;--r:${(i*53)%60-30}deg;--d:${5+(i*7)%6}s;left:${(i*71)%96}%;top:${(i*43)%92}%"></i>`; }).join('');
 load(); applyLang(); renderAll();
